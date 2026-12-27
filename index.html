@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>2048 en azulejos</title>
+<meta name="claude:search" content="Juego de puzle 2048 en español para móvil y ordenador. Se deslizan piezas numeradas en un tablero de 4 por 4 y las iguales se suman hasta llegar a 2048. Cada número es un azulejo pintado distinto sobre un fondo azul cobalto, con récord, deshacer y un friso que se completa al descubrir piezas.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#1d46b0,#0d1f5c);--deep:light-dark(#143487,#081545);--cal:light-dark(#fbfaf4,#dfe4f2);--hole:light-dark(#d5dbe8,#24377a);--grout:light-dark(#fbfaf4,#152866);--sun:#ffc928;--night:#12296e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:500 16px/1.4 Figtree,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#app{height:100%;container-type:size;touch-action:none}
+#in{--s:min(100cqw - 32px,100cqh - 250px,600px);height:100%;display:grid;grid-template-columns:max(var(--s),min(100cqw - 32px,340px));justify-items:stretch;justify-content:center;align-content:center;gap:14px;grid-template-areas:"top" "board" "foot"}
+#top{grid-area:top;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
+h1{margin:0;font:400 clamp(40px,13cqw,60px)/.9 Caprasimo,Georgia,serif}
+dl{display:flex;gap:18px;margin:0;text-align:right}
+dt{font-size:14px;line-height:1.2}
+dd{margin:0;font:400 25px/1.1 Caprasimo,Georgia,serif;font-variant-numeric:tabular-nums}
+#acts{grid-column:1/-1;display:flex;gap:10px}
+button{font:700 16px/1 Figtree,system-ui,sans-serif;min-height:46px;padding:0 18px;border:0;border-radius:6px;background:var(--sun);color:var(--night);cursor:pointer;touch-action:manipulation}
+#undo{background:var(--deep);color:#fff}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#board{grid-area:board;justify-self:center;width:var(--s);height:var(--s);padding:calc(var(--s)*.036);border-radius:5px;position:relative;box-shadow:0 10px 0 var(--deep);
+background:repeating-conic-gradient(from 45deg,var(--sun) 0 25%,#1b3f9f 0 50%) 0 0/calc(var(--s)*.036) calc(var(--s)*.036);border:3px solid var(--cal)}
+#grid{position:relative;width:100%;height:100%;background:var(--grout);--g:1.6%;overflow:hidden}
+#grid i,.t{position:absolute;width:23%;height:23%;left:1.6%;top:1.6%;border-radius:3px;transform:translate(calc(var(--c)*106.957%),calc(var(--r)*106.957%))}
+#grid i{background:var(--hole)}
+.t{transition:transform .11s ease-out;z-index:1}
+.t svg,#frieze svg{display:block;width:100%;height:100%;border-radius:3px}
+.t.dead{z-index:0}
+.new svg{animation:in .16s .07s ease-out both}
+.pop svg{animation:pop .2s .07s ease-out both}
+@keyframes in{from{transform:scale(.3);opacity:0}}
+@keyframes pop{0%{transform:scale(.7);opacity:0}40%{opacity:1}60%{transform:scale(1.09)}}
+svg text{font-family:Caprasimo,Georgia,serif;text-anchor:middle}
+#end{position:absolute;inset:0;z-index:5;display:grid;align-content:center;justify-items:center;gap:12px;padding:16px;text-align:center;background:rgb(12 28 84/.86);color:#fff}
+#end[hidden]{display:none}
+#end h2{margin:0;font:400 clamp(28px,9cqw,44px)/1.05 Caprasimo,Georgia,serif}
+#end p{margin:0}
+#end div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#end button+button{background:#fff}
+#foot{grid-area:foot;padding-top:8px}
+#frieze{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:2px}
+#frieze span{aspect-ratio:1;background:var(--deep);border-radius:3px}
+#msg{margin:8px 0 0;font-size:15px;min-height:1.4em}
+@container (min-aspect-ratio:13/10) and (max-height:620px){
+#in{--s:min(100cqh - 36px,55cqw);grid-template-columns:minmax(0,300px) var(--s);grid-template-areas:"top board" "foot board";column-gap:28px;align-content:center}
+#top{grid-template-columns:1fr;align-self:end}dl{text-align:left}#foot{align-self:start}#acts{flex-wrap:wrap}h1{font-size:44px}}
+@media(prefers-reduced-motion:reduce){.t{transition:none}.new svg,.pop svg{animation:none}}
+</style></head><body>
+<div id="app"><main id="in">
+<header id="top"><h1>2048</h1><dl><div><dt>Puntos</dt><dd id="score">0</dd></div><div><dt>Récord</dt><dd id="best">0</dd></div></dl>
+<div id="acts"><button id="new">Nueva partida</button><button id="undo">Deshacer</button></div></header>
+<section id="board" aria-label="Tablero de 4 por 4"><div id="grid"></div>
+<div id="end" role="dialog" aria-labelledby="et" hidden><h2 id="et"></h2><p id="ep"></p><div><button id="e1"></button><button id="e2">Nueva partida</button></div></div></section>
+<footer id="foot"><div id="frieze" role="img"></div><p id="msg" role="status">Desliza o usa las flechas para unir azulejos iguales.</p></footer>
+</main></div>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='azulejos2048',nf=new Intl.NumberFormat('es-ES');
+
+/* ---------- Azulejos: un diseño por nivel (1 = 2, 2 = 4, ... 11 = 2048) ---------- */
+const W='#fbfaf4',B='#1d46b0',L='#9cc1f0',Y='#ffc928',O='#ee7a2b',G='#1f8a5b',R='#c2352b',D='#12296e';
+// fondo, esquinas, pétalos, medallón, número, cantidad de pétalos, forma
+const LOOK=[[W,L,L,W,B,4,'dot'],[L,W,B,W,B,4,'leaf'],[Y,W,O,W,D,8,'dot'],[O,Y,W,W,D,4,'kite'],[G,Y,W,W,'#0f5a39',8,'leaf'],[R,Y,W,W,'#9c2219',8,'kite'],
+[B,W,L,W,B,12,'leaf'],[W,B,Y,B,W,8,'kite'],[Y,R,W,R,W,12,'leaf'],[D,Y,L,Y,D,16,'kite'],[Y,B,O,D,Y,16,'leaf'],
+[W,R,G,G,W,12,'kite'],[L,D,W,R,W,16,'leaf'],[G,W,Y,D,W,16,'kite'],[O,D,Y,B,W,12,'leaf'],[R,W,L,D,Y,16,'leaf'],[D,O,Y,W,D,16,'kite']];
+const SHAPE={dot:'<circle cx="50" cy="13" r="5.5"/>',leaf:'<path d="M50 4Q59 14 50 26Q41 14 50 4"/>',kite:'<path d="M50 4L57 17L50 27L43 17Z"/>'};
+const svg=(v,label=true)=>{
+  const n=Math.log2(v)-1,[bg,co,pe,me,ink,k,sh]=LOOK[n%LOOK.length],s=String(v),fs=[0,38,34,27,22,18,15][s.length]||13;
+  const ring=(m,f,off=0)=>Array.from({length:m},(_,i)=>`<g fill="${f}" transform="rotate(${off+i*360/m} 50 50)">${SHAPE[sh]}</g>`).join('');
+  const corners=[[0,0],[100,0],[0,100],[100,100]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="23" fill="${co}"/><circle cx="${x}" cy="${y}" r="15" fill="${bg}"/><circle cx="${x}" cy="${y}" r="8" fill="${pe}"/>`).join('');
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${bg}"/>${corners}${ring(k,pe)}<circle cx="50" cy="50" r="33" fill="${bg}"/><circle cx="50" cy="50" r="31" fill="${me}"/>${label?`<text x="50" y="${50+fs*.35}" font-size="${fs}" fill="${ink}">${s}</text>`:`<circle cx="50" cy="50" r="12" fill="${ink}"/>`}<path d="M0 0H100L97 3H3V97L0 100Z" fill="#fff" opacity=".45"/><path d="M100 100V0L97 3V97H3L0 100Z" fill="#0a1a50" opacity=".22"/></svg>`};
+
+/* ---------- Reglas ---------- */
+// Ficha: {id,v,p}, con p = fila*4 + columna. Direcciones: 0 izquierda, 1 arriba, 2 derecha, 3 abajo.
+const cell=(d,line,k)=>d===0?line*4+k:d===2?line*4+3-k:d===1?k*4+line:(3-k)*4+line;
+let st,hist=[],best=0,top_=4,uid=1;
+const at=(ts,p)=>ts.find(t=>t.p===p);
+const spawn=ts=>{const free=[...Array(16).keys()].filter(p=>!at(ts,p));const t={id:uid++,v:Math.random()<.9?2:4,p:free[Math.random()*free.length|0]};ts.push(t);return t.id};
+const slide=(ts,d)=>{
+  const out=[],gone=[],made=[];let gain=0,moved=false;
+  for(let l=0;l<4;l++){let k=0,last=null;
+    for(let j=0;j<4;j++){const t=at(ts,cell(d,l,j));if(!t)continue;
+      if(last&&last.v===t.v){                       // cada ficha se une una sola vez por jugada
+        const m={id:uid++,v:t.v*2,p:last.p};out[out.length-1]=m;gone.push({...last},{...t,p:last.p});made.push(m.id);gain+=m.v;last=null;moved=true
+      }else{last={...t,p:cell(d,l,k++)};if(last.p!==t.p)moved=true;out.push(last)}}}
+  return{out,gone,made,gain,moved}};
+const stuck=ts=>ts.length===16&&![0,1].some(d=>slide(ts,d).moved);
+
+/* ---------- Pantalla ---------- */
+const grid=$('grid'),els=new Map();
+grid.innerHTML=[...Array(16).keys()].map(p=>`<i style="--r:${p>>2};--c:${p%4}"></i>`).join('');
+const place=(e,p)=>{e.style.setProperty('--r',p>>2);e.style.setProperty('--c',p%4)};
+let timer;const sweep=()=>{clearTimeout(timer);grid.querySelectorAll('.dead').forEach(e=>e.remove())};
+const draw=(gone=[],made=[],fresh=[])=>{
+  sweep();
+  for(const g of gone){const e=els.get(g.id);if(e){e.classList.add('dead');place(e,g.p);els.delete(g.id)}}
+  const live=new Set(st.t.map(t=>t.id));
+  for(const[id,e]of els)if(!live.has(id)){e.remove();els.delete(id)}
+  for(const t of st.t){let e=els.get(t.id);
+    if(!e){e=document.createElement('div');e.className='t'+(made.includes(t.id)?' pop':fresh.includes(t.id)?' new':'');e.innerHTML=svg(t.v);e.dataset.v=t.v;els.set(t.id,e);place(e,t.p);grid.append(e)}
+    else place(e,t.p)}
+  timer=setTimeout(sweep,130);
+  $('score').textContent=nf.format(st.s);$('best').textContent=nf.format(best);$('undo').disabled=!hist.length;
+  const max=Math.max(...st.t.map(t=>t.v));if(max>top_)top_=max;
+  if($('frieze').dataset.top!=top_){$('frieze').dataset.top=top_;$('frieze').innerHTML=[...Array(11).keys()].map(i=>2**(i+1)<=top_?svg(2**(i+1),false):'<span></span>').join('');
+    $('frieze').setAttribute('aria-label',`Friso: tu mejor azulejo es ${top_}`)}
+  const over=stuck(st.t),win=!st.w&&max>=2048;$('end').hidden=!(over||win);
+  if(win){$('et').textContent='¡Has llegado a 2048!';$('ep').textContent='El friso está completo. ¿Vas a por el 4096?';$('e1').textContent='Seguir jugando'}
+  else if(over){$('et').textContent='No quedan jugadas';$('ep').textContent=`${nf.format(st.s)} puntos, con el ${max} como mejor azulejo.`;$('e1').textContent='Deshacer';$('e1').disabled=!hist.length}
+  if(!over||win)$('e1').disabled=false;
+  save()};
+const data=()=>({st,hist,best,top:top_,uid});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data()))}catch{}};
+const say=m=>$('msg').textContent=m;
+
+/* ---------- Acciones ---------- */
+const keep=()=>{hist.push(st);if(hist.length>40)hist.shift()};
+const move=d=>{
+  if(!$('end').hidden)return;
+  const r=slide(st.t,d);if(!r.moved)return;
+  keep();st={t:r.out,s:st.s+r.gain,w:st.w};best=Math.max(best,st.s);
+  const f=spawn(st.t);if($('msg').textContent)say('');draw(r.gone,r.made,[f])};
+const undo=()=>{if(!hist.length)return;st=hist.pop();say('');draw()};
+const fresh=()=>{if(st)keep();st={t:[],s:0,w:false};const f=[spawn(st.t),spawn(st.t)];draw([],[],f)};
+const again=()=>{fresh();say('Partida nueva. Con Deshacer recuperas la anterior.')};
+$('new').onclick=again;$('e2').onclick=again;$('undo').onclick=undo;
+$('e1').onclick=()=>{if(!st.w&&st.t.some(t=>t.v>=2048)){st={...st,w:true};draw()}else undo()};
+const KEYS={ArrowLeft:0,ArrowUp:1,ArrowRight:2,ArrowDown:3,a:0,w:1,d:2,s:3};
+addEventListener('keydown',e=>{
+  const k=e.key.length===1?e.key.toLowerCase():e.key;
+  if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();return undo()}
+  if(e.ctrlKey||e.metaKey||e.altKey||!(k in KEYS))return;
+  e.preventDefault();move(KEYS[k])});
+let sw=null;const app=$('app');
+app.addEventListener('pointerdown',e=>{if(e.isPrimary&&!e.target.closest('button'))sw={x:e.clientX,y:e.clientY}});
+addEventListener('pointermove',e=>{if(!sw||!e.isPrimary)return;const x=e.clientX-sw.x,y=e.clientY-sw.y;
+  if(Math.max(Math.abs(x),Math.abs(y))<24)return;sw=null;move(Math.abs(x)>Math.abs(y)?(x<0?0:2):(y<0?1:3))});
+for(const n of['pointerup','pointercancel'])addEventListener(n,()=>sw=null);
+
+/* ---------- Arranque: recupera la partida guardada ---------- */
+const good=s=>s&&Array.isArray(s.t)&&s.t.length>0&&s.t.every(t=>t.p>=0&&t.p<16&&t.v>=2&&Number.isInteger(Math.log2(t.v)));
+let started=false;
+const start=d=>{if(started)return;started=true;
+  if(!good(d?.st))try{d=JSON.parse(localStorage.getItem(KEY))}catch{d=null}
+  if(d){best=d.best|0;top_=d.top||4;uid=d.uid||1}
+  if(good(d?.st)){st=d.st;hist=(d.hist||[]).filter(good);draw()}else fresh()};
+const hot=window.claude?.hot;hot?.snapshot?.(data);
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script></body></html>
