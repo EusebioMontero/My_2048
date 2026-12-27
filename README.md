@@ -4,7 +4,7 @@ Una versión del juego 2048 en la que cada número es un azulejo pintado distint
 
 **Jugar:** https://eusebiomontero.github.io/My_2048/
 
-**App para Android:** [descargar el APK](https://github.com/EusebioMontero/My_2048/releases/latest/download/2048-azulejos.apk) (Android 8 o posterior)
+**App para Android:** [descargar el APK](https://eusebiomontero.github.io/My_2048/2048-azulejos.apk) (Android 8 o posterior)
 
 ## Cómo se juega
 
@@ -33,8 +33,8 @@ La web no tiene dependencias ni compilación.
 ### Publicar una versión de Android
 
 1. Sube `versionCode` y `versionName` en `android/app/build.gradle`.
-2. Al subir el cambio, el flujo «Android» de GitHub Actions compila, prueba en un emulador y deja el APK y el AAB sin firmar en un borrador de versión llamado `compilacion`.
+2. Al subir el cambio, el flujo «Android» de GitHub Actions compila, prueba en un emulador y guarda el APK y el AAB sin firmar en el artefacto `sin-firmar` de la ejecución.
 3. Firma los dos con la clave del juego, que no está en este repositorio: el APK con `apksigner` y el AAB con `jarsigner`.
-4. Publica una versión nueva en GitHub con el APK, siempre con el nombre `2048-azulejos.apk`, y sube el AAB a Google Play.
+4. Sustituye `2048-azulejos.apk` por el APK firmado y sube el AAB a Google Play.
 
 Las tipografías de `fonts/` (Caprasimo y Figtree) tienen licencia SIL Open Font License 1.1.
