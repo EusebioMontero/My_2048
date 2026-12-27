@@ -2,7 +2,7 @@
 
 Una versión del juego 2048 en la que cada número es un azulejo pintado distinto.
 
-**Jugar:** https://eusebiomontero.github.io/My_2048/ (requiere GitHub Pages activado en la rama `main`)
+**Jugar:** https://eusebiomontero.github.io/My_2048/
 
 ## Cómo se juega
 
