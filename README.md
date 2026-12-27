@@ -4,6 +4,8 @@ Una versión del juego 2048 en la que cada número es un azulejo pintado distint
 
 **Jugar:** https://eusebiomontero.github.io/My_2048/
 
+**App para Android:** [descargar el APK](https://github.com/EusebioMontero/My_2048/releases/latest/download/2048-azulejos.apk) (Android 8 o posterior)
+
 ## Cómo se juega
 
 - Desliza el dedo, o usa las flechas o WASD, para mover todos los azulejos. Dos iguales que chocan se unen.
@@ -20,10 +22,19 @@ Se puede instalar en el móvil y jugar sin conexión. Todo se guarda en el naveg
 
 ## Desarrollo
 
-No hay dependencias ni compilación.
+La web no tiene dependencias ni compilación.
 
 - `index.html`: reglas, pantalla y economía. Los precios y premios están juntos, bajo «Economía».
 - `azulejos.js`: dibujo de los azulejos y lista de colecciones.
 - `sw.js`: copia para jugar sin conexión. Si añades o renombras archivos, actualiza su lista y sube el número de versión.
+- `privacidad.html`: política de privacidad, enlazada desde Google Play.
+- `android/`: la app. Es una pantalla que muestra los mismos archivos de la web, que se copian dentro al compilar.
+
+### Publicar una versión de Android
+
+1. Sube `versionCode` y `versionName` en `android/app/build.gradle`.
+2. Al subir el cambio, el flujo «Android» de GitHub Actions compila, prueba en un emulador y deja el APK y el AAB sin firmar en un borrador de versión llamado `compilacion`.
+3. Firma los dos con la clave del juego, que no está en este repositorio: el APK con `apksigner` y el AAB con `jarsigner`.
+4. Publica una versión nueva en GitHub con el APK, siempre con el nombre `2048-azulejos.apk`, y sube el AAB a Google Play.
 
 Las tipografías de `fonts/` (Caprasimo y Figtree) tienen licencia SIL Open Font License 1.1.
