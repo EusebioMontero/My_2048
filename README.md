@@ -9,10 +9,11 @@ Una versión del juego 2048 en la que cada número es un azulejo pintado distint
 - Desliza el dedo, o usa las flechas o WASD, para mover todos los azulejos. Dos iguales que chocan se unen.
 - El interruptor «Avanzado» cambia de modo. El **básico** es el 2048 clásico, con deshacer gratis. El **avanzado** añade monedas, huecos y ×2.
 - Hay tres tableros: 3×3 (objetivo 512, o 256 en básico), 4×4 (2048) y 5×5 (8192). Cada modo y tablero guarda su partida y su récord.
-- **Monedas** (modo avanzado). Se ganan con hitos (llegar al 128 da 10, al 256 da 20, y así) y con combos (varias uniones en una jugada). Se empieza con 20.
-- **Deshacer** cuesta 5 monedas y también revierte las monedas ganadas o gastadas en esa jugada. Recuperar la partida anterior tras pulsar «Nueva partida» es gratis.
-- **Huecos.** Bajo el tablero hay una fila de huecos. Llegar al 128, 256, 512... los pone a la venta por 25, 50, 100... monedas. Duran una partida.
-- **×2** duplica un azulejo. Cuesta la mitad de su valor, con un mínimo de 10, y no da puntos ni monedas.
+- Al llegar al objetivo, en básico la partida termina y en avanzado puedes seguir.
+- **Monedas** (modo avanzado). Se ganan con hitos (llegar al 128 da 8, al 256 da 16, y así) y con combos (varias uniones en una jugada). Se empieza con 20.
+- **Deshacer** cuesta 6 monedas y también revierte las monedas ganadas o gastadas en esa jugada. Recuperar la partida anterior tras pulsar «Nueva partida» es gratis.
+- **Huecos.** Bajo el tablero hay una fila de huecos. Llegar al 128, 256, 512... los pone a la venta por 30, 60, 120... monedas. Duran una partida.
+- **×2** duplica un azulejo. Cuesta 12 monedas hasta el 16, 20 el 32 y el doble por cada nivel más, y no da puntos ni monedas.
 - **Colecciones de azulejos.** La andaluza se desbloquea con el 512, la portuguesa con el 1024 y la modernista con el 2048.
 
 Se puede instalar en el móvil y jugar sin conexión. Todo se guarda en el navegador de cada dispositivo.

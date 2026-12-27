@@ -129,10 +129,10 @@ const META={3:512,4:2048,5:8192};                  // objetivo de cada tablero
 const meta=()=>avanzado||n>3?META[n]:256;           // sin huecos, el 3×3 no da para mucho más
 const ABRE=128;                                    // pone a la venta el primer hueco; cada vez que se dobla, otro
 /* Economía */
-const DESHACER=5,INICIO=20;
-const precio=k=>25*2**k;                            // hueco k: 25, 50, 100...
-const precioDoble=v=>Math.max(10,v/2);              // duplicar un azulejo; siempre cuesta más que las monedas que ayuda a ganar
-const premioHito=v=>v<ABRE?0:10*v/ABRE;             // 128: 10, 256: 20, 512: 40... una vez por partida
+const DESHACER=6,INICIO=20;
+const precio=k=>30*2**k;                            // hueco k: 30, 60, 120...
+const precioDoble=v=>Math.max(12,v*5/8);            // duplicar un azulejo; siempre cuesta más que las monedas que ayuda a ganar
+const premioHito=v=>v<ABRE?0:8*v/ABRE;              // 128: 8, 256: 16, 512: 32... una vez por partida
 const premioCombo=k=>k*(k-1)/2;                     // k uniones en una jugada: 2 dan 1, 3 dan 3, 4 dan 6...
 const {COLECCIONES,azulejo}=AZULEJOS;
 
@@ -209,8 +209,8 @@ const draw=(gone=[],made=[],fresh=[])=>{
   const clave=col+top_;
   if($('frieze').dataset.k!==clave){$('frieze').dataset.k=clave;$('frieze').innerHTML=[...Array(11).keys()].map(i=>2**(i+1)<=top_?azulejo(col,2**(i+1),false):'<span></span>').join('');
     $('frieze').setAttribute('aria-label',`Friso: tu mejor azulejo es ${top_}`)}
-  $('end').hidden=doble||!(over||win);$('e4').hidden=win||sinDoble;$('e1').disabled=!win&&sinUndo;$('e3').hidden=win||!enVenta(st);$('e3').disabled=precio(st.x)>mon;$('e3').textContent=`Abrir hueco (${precio(st.x)})`;
-  if(win){$('et').textContent=`¡Has llegado a ${meta()}!`;$('ep').textContent=`Es el objetivo del tablero de ${n}×${n}. ¿Vas a por el ${meta()*2}?`;$('e1').textContent='Seguir jugando'}
+  $('end').hidden=doble||!(over||win);$('e4').hidden=win||sinDoble;$('e1').disabled=!win&&sinUndo;$('e1').hidden=win&&!avanzado;$('e3').hidden=win||!enVenta(st);$('e3').disabled=precio(st.x)>mon;$('e3').textContent=`Abrir hueco (${precio(st.x)})`;
+  if(win){$('et').textContent=`¡Has llegado a ${meta()}!`;$('ep').textContent=avanzado?`Es el objetivo del tablero de ${n}×${n}, pero la partida sigue. Ahora, a por el ${meta()*2}.`:`Partida completada con ${nf.format(st.s)} puntos.`;$('e1').textContent='Seguir jugando'}
   else if(over){$('et').textContent='No quedan jugadas';$('ep').textContent=`${nf.format(st.s)} puntos, con el ${max} como mejor azulejo.${avanzado?` Tienes ${nf.format(mon)} monedas.`:''}`;$('e1').textContent=cu>0?`Deshacer (${cu})`:'Deshacer'}
   if(doble)for(const t of st.t){const b=document.createElement('button'),p=precioDoble(t.v);b.className='px';b.disabled=p>mon;b.innerHTML=`<span class="precio">${MONEDA}${p}</span>`;
     b.setAttribute('aria-label',`Duplicar el ${t.v} por ${p} monedas`);toque(b,()=>duplica(t));els.get(t.id).append(b)}
@@ -249,11 +249,12 @@ const fresh=()=>{doble=false;if(g.st)keep();g.st={t:[],s:0,w:false,x:0,m:0,id:ui
 const again=()=>{fresh();say('Partida nueva. Con la flecha recuperas la anterior'+(avanzado?', gratis.':'.'))};
 const usa=m=>{doble=false;n=m;g=(avanzado?juegos:basicos)[n]??={st:null,hist:[],best:0};tablero();if(g.st)draw();else fresh()};
 $('sizes').innerHTML=[3,4,5].map(m=>`<button value="${m}" aria-label="${m} por ${m}">${m}×${m}</button>`).join('');
-for(const b of $('sizes').children)b.onclick=()=>{if(b.value==n)return;usa(+b.value);say(`Tablero de ${n}×${n}: llega al ${meta()}.`)};
+for(const b of $('sizes').children)toque(b,()=>{if(b.value==n)return;usa(+b.value);say(`Tablero de ${n}×${n}: llega al ${meta()}.`)});
 toque($('modo'),()=>{avanzado=!avanzado;usa(n);say(avanzado?'Modo avanzado: monedas, huecos y ×2.':'Modo básico: el 2048 de siempre, con deshacer gratis.')});
-$('new').onclick=again;$('e2').onclick=again;$('e3').onclick=()=>{arrastre=false;compra()};
-toque($('dup'),()=>elige(!doble));$('e4').onclick=()=>elige(true);toque($('undo'),undo);
-$('e1').onclick=()=>{if(!g.st.w&&g.st.t.some(t=>t.v>=meta())){g.st={...g.st,w:true};draw()}else undo()};
+toque($('new'),again);toque($('e2'),again);toque($('e3'),compra);
+toque($('dup'),()=>elige(!doble));toque($('e4'),()=>elige(true));toque($('undo'),undo);
+// Al llegar al objetivo, el avanzado permite seguir; en el básico la partida termina.
+toque($('e1'),()=>{if(!g.st.w&&g.st.t.some(t=>t.v>=meta())){g.st={...g.st,w:true};draw()}else undo()});
 
 /* ---------- Colecciones ---------- */
 $('cols').onclick=()=>{
@@ -265,7 +266,7 @@ $('cols').onclick=()=>{
 const filas=a=>a.map(([t,v])=>`<li><span>${t}</span><b>${v}</b></li>`).join('');
 $('mon').onclick=()=>{
   $('ganas').innerHTML=filas([[`Hito: llegar al ${ABRE} en la partida`,`+${premioHito(ABRE)}`],['Cada hito siguiente (256, 512, 1024...)','el doble'],...[2,3,4].map(k=>[`Combo: ${k} uniones en una jugada`,`+${premioCombo(k)}`])]);
-  $('gastas').innerHTML=filas([['Deshacer una jugada (también se deshacen las monedas ganadas o gastadas en ella)',DESHACER],['Abrir el primer hueco, a la venta desde el 128',precio(0)],['Cada hueco siguiente (con el 256, el 512...)','el doble'],['Duplicar un azulejo pequeño, hasta el 16',precioDoble(2)],['Duplicar uno mayor (por ejemplo, 64 por el 128)','media cifra']]);
+  $('gastas').innerHTML=filas([['Deshacer una jugada (también se deshacen las monedas ganadas o gastadas en ella)',DESHACER],['Abrir el primer hueco, a la venta desde el 128',precio(0)],['Cada hueco siguiente (con el 256, el 512...)','el doble'],['Duplicar un azulejo pequeño, hasta el 16',precioDoble(2)],['Duplicar el 32',precioDoble(32)],['Cada azulejo siguiente (64, 128, 256...)','el doble']]);
   $('dm').showModal()};
 for(const[d,c]of[['dlg','cerrar'],['dm','cerrarm']]){$(c).onclick=()=>$(d).close();$(d).onclick=e=>{if(e.target===$(d))$(d).close()}}
 
