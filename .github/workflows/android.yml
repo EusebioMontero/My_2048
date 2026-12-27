@@ -4,7 +4,7 @@ on:
   push:
     paths: ['android/**', '.github/workflows/android.yml', 'index.html', 'azulejos.js', 'fonts/**', 'icons/**', 'manifest.json']
 permissions:
-  contents: read
+  contents: write        # para guardar la compilación en un borrador de versión
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -43,3 +43,13 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: capturas, path: capturas}
+      - name: Dejar la compilación en un borrador de versión, para firmarla y publicarla
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view compilacion > /dev/null 2>&1 || gh release create compilacion --draft --title "Compilación sin firmar" --notes "Borrador automático. No publicar: los archivos están sin firmar."
+          mkdir -p salida && cp android/app/build/outputs/apk/release/*.apk android/app/build/outputs/bundle/release/*.aab salida/ || true
+          zip -qr salida/capturas.zip capturas || true
+          echo "$GITHUB_SHA" > salida/commit.txt
+          gh release upload compilacion salida/* --clobber
