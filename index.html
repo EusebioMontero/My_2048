@@ -1,35 +1,56 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>2048 en azulejos</title>
-<meta name="claude:search" content="Juego de puzle 2048 en español para móvil y ordenador. Se deslizan piezas numeradas en un tablero de 4 por 4 y las iguales se suman hasta llegar a 2048. Cada número es un azulejo pintado distinto sobre un fondo azul cobalto, con récord, deshacer y un friso que se completa al descubrir piezas.">
+<meta name="claude:search" content="Juego de puzle 2048 en español para móvil y ordenador. Se deslizan piezas numeradas y las iguales se suman, en tableros de 3 por 3, 4 por 4 o 5 por 5. Cada número es un azulejo pintado distinto sobre un fondo azul cobalto, con colecciones que se desbloquean jugando. Los hitos y combos dan monedas para deshacer, abrir huecos extra o duplicar piezas.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@500;700&display=swap">
+<meta name="theme-color" content="#1d46b0">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icono-192.png">
+<link rel="apple-touch-icon" href="icons/icono-192.png">
 <style>
+@font-face{font-family:Caprasimo;src:url(fonts/caprasimo-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Figtree;font-weight:500;src:url(fonts/figtree-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Figtree;font-weight:700;src:url(fonts/figtree-latin-700-normal.woff2) format("woff2");font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#1d46b0,#0d1f5c);--deep:light-dark(#143487,#081545);--cal:light-dark(#fbfaf4,#dfe4f2);--hole:light-dark(#d5dbe8,#24377a);--grout:light-dark(#fbfaf4,#152866);--sun:#ffc928;--night:#12296e}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:#fff;font:500 16px/1.4 Figtree,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:#fff;font:500 16px/1.4 Figtree,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #app{height:100%;container-type:size;touch-action:none}
-#in{--s:min(100cqw - 32px,100cqh - 250px,600px);height:100%;display:grid;grid-template-columns:max(var(--s),min(100cqw - 32px,340px));justify-items:stretch;justify-content:center;align-content:center;gap:14px;grid-template-areas:"top" "board" "foot"}
+/* --w1: lado de una casilla respecto al ancho de la rejilla; --alto: alto del tablero respecto a su ancho */
+#in{--w1:.23;--alto:calc(1.015 + .93*var(--w1));--s:min(100cqw - 32px,(100cqh - 262px)/var(--alto),600px);--pad:calc(var(--s)*.036);--reja:calc(var(--s)*.928 - 6px);height:100%;display:grid;grid-template-columns:max(var(--s),min(100cqw - 32px,340px));justify-content:center;align-content:center;gap:14px;grid-template-areas:"top" "board" "foot"}
 #top{grid-area:top;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
 h1{margin:0;font:400 clamp(40px,13cqw,60px)/.9 Caprasimo,Georgia,serif}
 dl{display:flex;gap:18px;margin:0;text-align:right}
 dt{font-size:14px;line-height:1.2}
 dd{margin:0;font:400 25px/1.1 Caprasimo,Georgia,serif;font-variant-numeric:tabular-nums}
-#acts{grid-column:1/-1;display:flex;gap:10px}
-button{font:700 16px/1 Figtree,system-ui,sans-serif;min-height:46px;padding:0 18px;border:0;border-radius:6px;background:var(--sun);color:var(--night);cursor:pointer;touch-action:manipulation}
-#undo{background:var(--deep);color:#fff}
+#acts{grid-column:1/-1;display:flex;gap:8px}
+button{font:700 16px/1 Figtree,system-ui,sans-serif;min-height:46px;padding:0 16px;border:0;border-radius:6px;background:var(--sun);color:var(--night);cursor:pointer;touch-action:manipulation}
 button:active{transform:translateY(1px)}
 button:disabled{opacity:.5;cursor:default}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-#board{grid-area:board;justify-self:center;width:var(--s);height:var(--s);padding:calc(var(--s)*.036);border-radius:5px;position:relative;box-shadow:0 10px 0 var(--deep);
-background:repeating-conic-gradient(from 45deg,var(--sun) 0 25%,#1b3f9f 0 50%) 0 0/calc(var(--s)*.036) calc(var(--s)*.036);border:3px solid var(--cal)}
-#grid{position:relative;width:100%;height:100%;background:var(--grout);--g:1.6%;overflow:hidden}
-#grid i,.t{position:absolute;width:23%;height:23%;left:1.6%;top:1.6%;border-radius:3px;transform:translate(calc(var(--c)*106.957%),calc(var(--r)*106.957%))}
+.dim{background:var(--deep);color:#fff}
+#new{white-space:nowrap}
+#undo{flex:none;padding:0 10px;display:flex;align-items:center;gap:5px}
+#sizes{display:flex;margin-left:auto;background:var(--deep);border-radius:6px}
+#sizes button{width:44px;padding:0;background:none;color:#fff}
+#sizes button[aria-pressed=true]{background:#fff;color:var(--night)}
+#board{grid-area:board;justify-self:center;width:var(--s);padding:var(--pad);border-radius:5px;position:relative;box-shadow:0 10px 0 var(--deep);
+background:repeating-conic-gradient(from 45deg,var(--sun) 0 25%,#1b3f9f 0 50%) 0 0/var(--pad) var(--pad);border:3px solid var(--cal)}
+#grid{position:relative;width:100%;height:calc(var(--reja)*(1.016 + var(--w1)));background:var(--grout);overflow:hidden}
+#grid i,.t{position:absolute;width:var(--w);aspect-ratio:1;left:1.6%;top:calc(var(--reja)*.016);border-radius:3px;transform:translate(calc(var(--c)*var(--k)),calc(var(--r)*var(--k)))}
 #grid i{background:var(--hole)}
+#grid .hueco{position:absolute;width:var(--w);aspect-ratio:1;min-height:0;top:calc(var(--reja)*.016);left:1.6%;transform:translate(calc(var(--c)*var(--k)),calc(var(--r)*var(--k)));border-radius:3px;padding:0;background:var(--deep);color:#fff;opacity:1;display:grid;place-content:center;justify-items:center;gap:4px;font:400 clamp(10px,calc(var(--s)*.05),24px)/1 Caprasimo,Georgia,serif;touch-action:none}
+#grid .hueco.venta{background:var(--sun);color:var(--night)}
+.hueco svg{width:1.05em;height:1.05em}
+.px{position:absolute;inset:0;width:100%;min-height:0;padding:0 0 5%;background:none;display:grid;place-items:end center;touch-action:none}
+.px:disabled{opacity:1;background:rgb(12 28 84/.6);border-radius:3px}
+.px span{padding:3px 6px;border-radius:20px;background:var(--night);color:#fff;font:700 13px/1 Figtree,system-ui,sans-serif}
+.precio{display:flex;align-items:center;gap:.2em}
 .t{transition:transform .11s ease-out;z-index:1}
-.t svg,#frieze svg{display:block;width:100%;height:100%;border-radius:3px}
+svg{display:block;width:100%;height:100%}
+.t svg,#frieze svg,.muestra svg{border-radius:3px}
 .t.dead{z-index:0}
 .new svg{animation:in .16s .07s ease-out both}
 .pop svg{animation:pop .2s .07s ease-out both}
@@ -37,118 +58,239 @@ background:repeating-conic-gradient(from 45deg,var(--sun) 0 25%,#1b3f9f 0 50%) 0
 @keyframes pop{0%{transform:scale(.7);opacity:0}40%{opacity:1}60%{transform:scale(1.09)}}
 svg text{font-family:Caprasimo,Georgia,serif;text-anchor:middle}
 #end{position:absolute;inset:0;z-index:5;display:grid;align-content:center;justify-items:center;gap:12px;padding:16px;text-align:center;background:rgb(12 28 84/.86);color:#fff}
-#end[hidden]{display:none}
 #end h2{margin:0;font:400 clamp(28px,9cqw,44px)/1.05 Caprasimo,Georgia,serif}
 #end p{margin:0}
 #end div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 #end button+button{background:#fff}
-#foot{grid-area:foot;padding-top:8px}
+#foot{grid-area:foot;padding-top:8px;position:relative}
 #frieze{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:2px}
 #frieze span{aspect-ratio:1;background:var(--deep);border-radius:3px}
-#msg{margin:8px 0 0;font-size:15px;min-height:1.4em}
+#more{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#cols{position:relative}
+#more button{padding:0 14px}
+#dup{margin-left:auto}
+#dup[aria-pressed=true]{background:var(--sun);color:var(--night)}
+#more #mon{position:relative;padding:0 10px;display:flex;align-items:center;gap:6px;font:400 18px/1 Caprasimo,Georgia,serif}
+.mo{width:1.1em;height:1.1em;flex:none}
+#gana{position:absolute;right:0;bottom:calc(100% + 6px);padding:7px 10px;border-radius:6px;background:var(--sun);color:var(--night);font:700 15px/1 Figtree,system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+#gana:empty{display:none}
+#dm h3{margin:16px 0 4px;font:700 18px/1.2 Figtree,system-ui,sans-serif}
+#dm ul{list-style:none;margin:0;padding:0}
+#dm li{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-top:1px solid rgb(255 255 255/.25)}
+#dm li b{flex:none}
+#dm p{margin:14px 0 0}
+#cols.nuevo::after{content:"";position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:50%;background:var(--sun)}
+#msg{position:absolute;inset:4px 0 auto;z-index:6;margin:0;padding:10px 14px;border-radius:6px;background:#fff;color:var(--night);font-weight:700;font-size:15px;pointer-events:none}
+#msg:empty{display:none}
+dialog{width:min(560px,100% - 24px);max-height:calc(100% - 24px);padding:18px;border:0;border-radius:10px;background:var(--bg);color:#fff;overflow-y:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgb(6 14 48/.72)}
+dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+dialog h2{margin:0;font:400 30px/1.05 Caprasimo,Georgia,serif}
+#lista{display:grid;gap:10px}
+.col{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:100%;padding:12px;text-align:left;background:var(--deep);color:#fff}
+.col[aria-pressed=true]{background:#fff;color:var(--night)}
+.col:disabled{opacity:1}
+.col b{font-size:18px}.col small{font:500 15px/1.35 Figtree,system-ui,sans-serif}
+.rot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;align-items:baseline}
+.muestra{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+.col:disabled .muestra{filter:grayscale(1);opacity:.45}
+@container (max-width:384px){#new span{display:none}#more button{padding:0 10px}}
+@container (max-width:340px){#inst{display:none}}
 @container (min-aspect-ratio:13/10) and (max-height:620px){
-#in{--s:min(100cqh - 36px,55cqw);grid-template-columns:minmax(0,300px) var(--s);grid-template-areas:"top board" "foot board";column-gap:28px;align-content:center}
-#top{grid-template-columns:1fr;align-self:end}dl{text-align:left}#foot{align-self:start}#acts{flex-wrap:wrap}h1{font-size:44px}}
+#in{--s:min((100cqh - 34px)/var(--alto),50cqw);grid-template-columns:minmax(0,300px) var(--s);grid-template-areas:"top board" "foot board";column-gap:28px;align-content:center}
+#top{grid-template-columns:1fr;align-self:end}dl{text-align:left}#foot{align-self:start}h1{font-size:44px}#new span{display:none}}
 @media(prefers-reduced-motion:reduce){.t{transition:none}.new svg,.pop svg{animation:none}}
 </style></head><body>
 <div id="app"><main id="in">
 <header id="top"><h1>2048</h1><dl><div><dt>Puntos</dt><dd id="score">0</dd></div><div><dt>Récord</dt><dd id="best">0</dd></div></dl>
-<div id="acts"><button id="new">Nueva partida</button><button id="undo">Deshacer</button></div></header>
-<section id="board" aria-label="Tablero de 4 por 4"><div id="grid"></div>
-<div id="end" role="dialog" aria-labelledby="et" hidden><h2 id="et"></h2><p id="ep"></p><div><button id="e1"></button><button id="e2">Nueva partida</button></div></div></section>
-<footer id="foot"><div id="frieze" role="img"></div><p id="msg" role="status">Desliza o usa las flechas para unir azulejos iguales.</p></footer>
+<div id="acts"><button id="new" aria-label="Nueva partida">Nueva<span> partida</span></button>
+<button id="undo" class="dim" aria-label="Deshacer" title="Deshacer"><svg viewBox="0 0 24 24" style="width:24px;height:24px" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4L3.5 8.5L8 13M4 8.5H14a6 6 0 0 1 0 12H9"/></svg><span id="coste"></span></button>
+<div id="sizes" role="group" aria-label="Tamaño del tablero"></div></div></header>
+<section id="board"><div id="grid"></div>
+<div id="end" role="dialog" aria-labelledby="et" hidden><h2 id="et"></h2><p id="ep"></p><div><button id="e1"></button><button id="e3">Abrir hueco</button><button id="e4">Duplicar un azulejo</button><button id="e2">Nueva partida</button></div></div></section>
+<footer id="foot"><div id="frieze" role="img"></div><div id="more"><button id="cols" class="dim">Azulejos</button><button id="inst" hidden>Instalar</button><button id="dup" class="dim" aria-label="Duplicar un azulejo" aria-pressed="false">×2</button><button id="mon" class="dim"><svg class="mo" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#ffc928"/><path d="M10 3L12.500 7.500L17 10L12.500 12.500L10 17L7.500 12.500L3 10L7.500 7.500Z" fill="#b4600f"/></svg><span id="nm">0</span><span id="gana" aria-hidden="true"></span></button></div><p id="msg" role="status"></p></footer>
 </main></div>
+<dialog id="dlg" aria-labelledby="dt"><header><h2 id="dt">Colecciones</h2><button id="cerrar" class="dim">Cerrar</button></header><div id="lista"></div></dialog>
+<dialog id="dm" aria-labelledby="dmt"><header><h2 id="dmt">Monedas</h2><button id="cerrarm" class="dim">Cerrar</button></header>
+<h3>Cómo se ganan</h3><ul id="ganas"></ul><h3>En qué se gastan</h3><ul id="gastas"></ul>
+<p>Las monedas sirven en todos los tableros y pasan de una partida a otra. Los huecos duran una partida.</p></dialog>
+<script src="azulejos.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),KEY='azulejos2048',nf=new Intl.NumberFormat('es-ES');
+const META={3:512,4:2048,5:8192};                  // objetivo de cada tablero
+const ABRE=128;                                    // pone a la venta el primer hueco; cada vez que se dobla, otro
+/* Economía */
+const DESHACER=5,INICIO=20;
+const precio=k=>25*2**k;                            // hueco k: 25, 50, 100...
+const precioDoble=v=>Math.max(10,v/2);              // duplicar un azulejo; siempre cuesta más que las monedas que ayuda a ganar
+const premioHito=v=>v<ABRE?0:10*v/ABRE;             // 128: 10, 256: 20, 512: 40... una vez por partida
+const premioCombo=k=>k*(k-1)/2;                     // k uniones en una jugada: 2 dan 1, 3 dan 3, 4 dan 6...
+const {COLECCIONES,azulejo}=AZULEJOS;
 
-/* ---------- Azulejos: un diseño por nivel (1 = 2, 2 = 4, ... 11 = 2048) ---------- */
-const W='#fbfaf4',B='#1d46b0',L='#9cc1f0',Y='#ffc928',O='#ee7a2b',G='#1f8a5b',R='#c2352b',D='#12296e';
-// fondo, esquinas, pétalos, medallón, número, cantidad de pétalos, forma
-const LOOK=[[W,L,L,W,B,4,'dot'],[L,W,B,W,B,4,'leaf'],[Y,W,O,W,D,8,'dot'],[O,Y,W,W,D,4,'kite'],[G,Y,W,W,'#0f5a39',8,'leaf'],[R,Y,W,W,'#9c2219',8,'kite'],
-[B,W,L,W,B,12,'leaf'],[W,B,Y,B,W,8,'kite'],[Y,R,W,R,W,12,'leaf'],[D,Y,L,Y,D,16,'kite'],[Y,B,O,D,Y,16,'leaf'],
-[W,R,G,G,W,12,'kite'],[L,D,W,R,W,16,'leaf'],[G,W,Y,D,W,16,'kite'],[O,D,Y,B,W,12,'leaf'],[R,W,L,D,Y,16,'leaf'],[D,O,Y,W,D,16,'kite']];
-const SHAPE={dot:'<circle cx="50" cy="13" r="5.5"/>',leaf:'<path d="M50 4Q59 14 50 26Q41 14 50 4"/>',kite:'<path d="M50 4L57 17L50 27L43 17Z"/>'};
-const svg=(v,label=true)=>{
-  const n=Math.log2(v)-1,[bg,co,pe,me,ink,k,sh]=LOOK[n%LOOK.length],s=String(v),fs=[0,38,34,27,22,18,15][s.length]||13;
-  const ring=(m,f,off=0)=>Array.from({length:m},(_,i)=>`<g fill="${f}" transform="rotate(${off+i*360/m} 50 50)">${SHAPE[sh]}</g>`).join('');
-  const corners=[[0,0],[100,0],[0,100],[100,100]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="23" fill="${co}"/><circle cx="${x}" cy="${y}" r="15" fill="${bg}"/><circle cx="${x}" cy="${y}" r="8" fill="${pe}"/>`).join('');
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${bg}"/>${corners}${ring(k,pe)}<circle cx="50" cy="50" r="33" fill="${bg}"/><circle cx="50" cy="50" r="31" fill="${me}"/>${label?`<text x="50" y="${50+fs*.35}" font-size="${fs}" fill="${ink}">${s}</text>`:`<circle cx="50" cy="50" r="12" fill="${ink}"/>`}<path d="M0 0H100L97 3H3V97L0 100Z" fill="#fff" opacity=".45"/><path d="M100 100V0L97 3V97H3L0 100Z" fill="#0a1a50" opacity=".22"/></svg>`};
+/* ---------- Estado ---------- */
+// juegos[n] = {st, hist:[st...], best}, con st = {t:fichas, s:puntos, w:objetivo ya celebrado,
+//   x:huecos abiertos, m:monedas ganadas (o gastadas, si es negativo) en la última jugada, id:partida}
+// Ficha: {id,v,p}, con p = fila*n + columna. La fila n es la de las casillas extra.
+let n=4,juegos={},col='clasica',top_=4,visto=0,uid=1,mon=INICIO,g;
+const libres=()=>COLECCIONES.filter(c=>top_>=c.pide).length;
 
 /* ---------- Reglas ---------- */
-// Ficha: {id,v,p}, con p = fila*4 + columna. Direcciones: 0 izquierda, 1 arriba, 2 derecha, 3 abajo.
-const cell=(d,line,k)=>d===0?line*4+k:d===2?line*4+3-k:d===1?k*4+line:(3-k)*4+line;
-let st,hist=[],best=0,top_=4,uid=1;
+// Direcciones: 0 izquierda, 1 arriba, 2 derecha, 3 abajo.
+// Bajo el tablero hay una fila de n huecos. Llegar a 128, 256, 512... los pone a la venta, de derecha a izquierda.
+// Una vez abiertos son casillas normales: alargan su columna y forman fila entre ellos.
+const mayor=ts=>Math.max(2,...ts.map(t=>t.v));
+const alcanzados=ts=>{const m=mayor(ts);return m<ABRE?0:Math.min(n,Math.log2(m/ABRE)+1)};
+const enVenta=st=>st.x<alcanzados(st.t);
+const casillas=x=>[...Array(n*n+n).keys()].filter(p=>p<n*n||p%n>=n-x);
+const lineas=(x,d)=>{const ls=Array.from({length:d%2?n:n+1},()=>[]);
+  for(const p of casillas(x))ls[d%2?p%n:Math.floor(p/n)].push(p);
+  return d>1?ls.map(l=>l.reverse()):ls};
 const at=(ts,p)=>ts.find(t=>t.p===p);
-const spawn=ts=>{const free=[...Array(16).keys()].filter(p=>!at(ts,p));const t={id:uid++,v:Math.random()<.9?2:4,p:free[Math.random()*free.length|0]};ts.push(t);return t.id};
-const slide=(ts,d)=>{
+const spawn=({t:ts,x})=>{const free=casillas(x).filter(p=>!at(ts,p));const t={id:uid++,v:Math.random()<.9?2:4,p:free[Math.random()*free.length|0]};ts.push(t);return t.id};
+const slide=({t:ts,x},d)=>{
   const out=[],gone=[],made=[];let gain=0,moved=false;
-  for(let l=0;l<4;l++){let k=0,last=null;
-    for(let j=0;j<4;j++){const t=at(ts,cell(d,l,j));if(!t)continue;
+  for(const ps of lineas(x,d)){let k=0,last=null;
+    for(const p of ps){const t=at(ts,p);if(!t)continue;
       if(last&&last.v===t.v){                       // cada ficha se une una sola vez por jugada
         const m={id:uid++,v:t.v*2,p:last.p};out[out.length-1]=m;gone.push({...last},{...t,p:last.p});made.push(m.id);gain+=m.v;last=null;moved=true
-      }else{last={...t,p:cell(d,l,k++)};if(last.p!==t.p)moved=true;out.push(last)}}}
+      }else{last={...t,p:ps[k++]};if(last.p!==t.p)moved=true;out.push(last)}}}
   return{out,gone,made,gain,moved}};
-const stuck=ts=>ts.length===16&&![0,1].some(d=>slide(ts,d).moved);
+const stuck=st=>st.t.length===casillas(st.x).length&&![0,1,2,3].some(d=>slide(st,d).moved);
 
 /* ---------- Pantalla ---------- */
-const grid=$('grid'),els=new Map();
-grid.innerHTML=[...Array(16).keys()].map(p=>`<i style="--r:${p>>2};--c:${p%4}"></i>`).join('');
-const place=(e,p)=>{e.style.setProperty('--r',p>>2);e.style.setProperty('--c',p%4)};
+const grid=$('grid'),els=new Map(),MONEDA=$('mon').querySelector('svg').outerHTML;
+const place=(e,p)=>{e.style.setProperty('--r',Math.floor(p/n));e.style.setProperty('--c',p%n)};
+// Chrome en Android no emite click si se toca justo después de deslizar: estos botones responden al levantar el dedo.
+let arrastre=false;
+const toque=(b,f)=>{let baja=false,ult=-1e9;
+  b.onpointerdown=e=>baja=e.isPrimary&&!e.button;b.onpointerleave=()=>baja=false;
+  b.onpointerup=e=>{const si=baja&&!arrastre&&!b.disabled&&b.contains(document.elementFromPoint(e.clientX,e.clientY));baja=false;if(si){ult=performance.now();f()}};
+  b.onclick=e=>{if(!e.detail||performance.now()-ult>700)f()}};
+let doble=false;                                    // eligiendo qué azulejo duplicar
 let timer;const sweep=()=>{clearTimeout(timer);grid.querySelectorAll('.dead').forEach(e=>e.remove())};
+const tablero=()=>{                                 // rehace el tablero al cambiar de tamaño o de colección
+  clearTimeout(timer);els.clear();
+  const w=(100-1.6*(n+1))/n;grid.style.setProperty('--w',w+'%');grid.style.setProperty('--k',(w+1.6)/w*100+'%');
+  $('in').style.setProperty('--w1',w/100);
+  grid.innerHTML=[...Array(n*n+n).keys()].map(p=>p<n*n?`<i style="--r:${Math.floor(p/n)};--c:${p%n}"></i>`:'').join('')+[...Array(n).keys()].map(c=>`<i style="--r:${n};--c:${c}"></i><button class="hueco" style="--r:${n};--c:${c}"></button>`).join('');
+  grid.querySelectorAll('.hueco').forEach(b=>toque(b,compra));
+  $('board').setAttribute('aria-label',`Tablero de ${n} por ${n}`);
+  for(const b of $('sizes').children)b.setAttribute('aria-pressed',b.value==n)};
+const candados=()=>{const st=g.st,a=alcanzados(st.t);
+  grid.querySelectorAll('.hueco').forEach((b,c)=>{const k=n-1-c,v=ABRE*2**k,llega=k<a;
+    b.hidden=k<st.x;b.disabled=!(llega&&k===st.x);b.classList.toggle('venta',!b.disabled);if(b.hidden)return;
+    b.setAttribute('aria-label',llega?`Abrir hueco por ${precio(k)} monedas`:`Hueco cerrado hasta el ${v}`);
+    b.innerHTML=llega?`<span>Abrir</span><span class="precio">${MONEDA}${precio(k)}</span>`:`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 10.500H19V21H5Z"/><path d="M8 11V7.500a4 4 0 0 1 8 0V11" fill="none" stroke="currentColor" stroke-width="2.600"/></svg><span>${v}</span>`})};
 const draw=(gone=[],made=[],fresh=[])=>{
-  sweep();
-  for(const g of gone){const e=els.get(g.id);if(e){e.classList.add('dead');place(e,g.p);els.delete(g.id)}}
+  sweep();const st=g.st;grid.querySelectorAll('.px').forEach(e=>e.remove());candados();
+  for(const x of gone){const e=els.get(x.id);if(e){e.classList.add('dead');place(e,x.p);els.delete(x.id)}}
   const live=new Set(st.t.map(t=>t.id));
   for(const[id,e]of els)if(!live.has(id)){e.remove();els.delete(id)}
   for(const t of st.t){let e=els.get(t.id);
-    if(!e){e=document.createElement('div');e.className='t'+(made.includes(t.id)?' pop':fresh.includes(t.id)?' new':'');e.innerHTML=svg(t.v);e.dataset.v=t.v;els.set(t.id,e);place(e,t.p);grid.append(e)}
+    if(!e){e=document.createElement('div');e.className='t'+(made.includes(t.id)?' pop':fresh.includes(t.id)?' new':'');e.innerHTML=azulejo(col,t.v);e.dataset.v=t.v;els.set(t.id,e);place(e,t.p);grid.append(e)}
     else place(e,t.p)}
   timer=setTimeout(sweep,130);
-  $('score').textContent=nf.format(st.s);$('best').textContent=nf.format(best);$('undo').disabled=!hist.length;
-  const max=Math.max(...st.t.map(t=>t.v));if(max>top_)top_=max;
-  if($('frieze').dataset.top!=top_){$('frieze').dataset.top=top_;$('frieze').innerHTML=[...Array(11).keys()].map(i=>2**(i+1)<=top_?svg(2**(i+1),false):'<span></span>').join('');
+  $('score').textContent=nf.format(st.s);$('best').textContent=nf.format(g.best);$('nm').textContent=nf.format(mon);$('mon').setAttribute('aria-label',`${mon} monedas. Ver cómo se ganan`);
+  const cu=costeUndo(),sinUndo=!g.hist.length||cu>mon;$('undo').disabled=sinUndo;$('coste').textContent=cu<0?'+'+-cu:cu||'';$('undo').setAttribute('aria-label',cu<0?`Deshacer y recuperar ${-cu} monedas`:cu?`Deshacer por ${cu} monedas`:'Deshacer');
+  const sinDoble=!st.t.some(t=>precioDoble(t.v)<=mon);$('dup').disabled=sinDoble;$('dup').setAttribute('aria-pressed',doble);
+  const max=Math.max(...st.t.map(t=>t.v)),over=stuck(st),win=!st.w&&max>=META[n];
+  top_=Math.max(top_,max);
+  $('cols').classList.toggle('nuevo',libres()>Math.max(visto,1));
+  const clave=col+top_;
+  if($('frieze').dataset.k!==clave){$('frieze').dataset.k=clave;$('frieze').innerHTML=[...Array(11).keys()].map(i=>2**(i+1)<=top_?azulejo(col,2**(i+1),false):'<span></span>').join('');
     $('frieze').setAttribute('aria-label',`Friso: tu mejor azulejo es ${top_}`)}
-  const over=stuck(st.t),win=!st.w&&max>=2048;$('end').hidden=!(over||win);
-  if(win){$('et').textContent='¡Has llegado a 2048!';$('ep').textContent='El friso está completo. ¿Vas a por el 4096?';$('e1').textContent='Seguir jugando'}
-  else if(over){$('et').textContent='No quedan jugadas';$('ep').textContent=`${nf.format(st.s)} puntos, con el ${max} como mejor azulejo.`;$('e1').textContent='Deshacer';$('e1').disabled=!hist.length}
-  if(!over||win)$('e1').disabled=false;
+  $('end').hidden=doble||!(over||win);$('e4').hidden=win||sinDoble;$('e1').disabled=!win&&sinUndo;$('e3').hidden=win||!enVenta(st);$('e3').disabled=precio(st.x)>mon;$('e3').textContent=`Abrir hueco (${precio(st.x)})`;
+  if(win){$('et').textContent=`¡Has llegado a ${META[n]}!`;$('ep').textContent=`Es el objetivo del tablero de ${n}×${n}. ¿Vas a por el ${META[n]*2}?`;$('e1').textContent='Seguir jugando'}
+  else if(over){$('et').textContent='No quedan jugadas';$('ep').textContent=`${nf.format(st.s)} puntos, con el ${max} como mejor azulejo. Tienes ${nf.format(mon)} monedas.`;$('e1').textContent=cu>0?`Deshacer (${cu})`:'Deshacer'}
+  if(doble)for(const t of st.t){const b=document.createElement('button'),p=precioDoble(t.v);b.className='px';b.disabled=p>mon;b.innerHTML=`<span class="precio">${MONEDA}${p}</span>`;
+    b.setAttribute('aria-label',`Duplicar el ${t.v} por ${p} monedas`);toque(b,()=>duplica(t));els.get(t.id).append(b)}
   save()};
-const data=()=>({st,hist,best,top:top_,uid});
+const data=()=>({ver:2,n,col,mon,top:top_,visto,uid,juegos});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data()))}catch{}};
-const say=m=>$('msg').textContent=m;
+let aviso;const say=(m,ms=3500)=>{clearTimeout(aviso);$('msg').textContent=m;if(m)aviso=setTimeout(()=>$('msg').textContent='',ms)};
 
 /* ---------- Acciones ---------- */
-const keep=()=>{hist.push(st);if(hist.length>40)hist.shift()};
+const keep=()=>{g.hist.push(g.st);if(g.hist.length>40)g.hist.shift()};
+const costeUndo=()=>{const u=g.hist.at(-1);return u&&u.id===g.st.id?DESHACER+g.st.m:0};   // recuperar una partida anterior es gratis
+const quieto=()=>document.querySelector('dialog[open]');
+let burbuja;const gana=t=>{clearTimeout(burbuja);$('gana').textContent=t;burbuja=setTimeout(()=>$('gana').textContent='',1400)};
 const move=d=>{
-  if(!$('end').hidden)return;
-  const r=slide(st.t,d);if(!r.moved)return;
-  keep();st={t:r.out,s:st.s+r.gain,w:st.w};best=Math.max(best,st.s);
-  const f=spawn(st.t);if($('msg').textContent)say('');draw(r.gone,r.made,[f])};
-const undo=()=>{if(!hist.length)return;st=hist.pop();say('');draw()};
-const fresh=()=>{if(st)keep();st={t:[],s:0,w:false};const f=[spawn(st.t),spawn(st.t)];draw([],[],f)};
-const again=()=>{fresh();say('Partida nueva. Con Deshacer recuperas la anterior.')};
-$('new').onclick=again;$('e2').onclick=again;$('undo').onclick=undo;
-$('e1').onclick=()=>{if(!st.w&&st.t.some(t=>t.v>=2048)){st={...st,w:true};draw()}else undo()};
+  if(!$('end').hidden||quieto())return;
+  const st=g.st,r=slide(st,d);if(doble){doble=false;say('');if(!r.moved)return draw()}if(!r.moved)return;
+  const a=mayor(st.t),b=mayor(r.out),hito=b>a?premioHito(b):0,combo=premioCombo(r.made.length),cols=libres();
+  keep();g.st={...st,t:r.out,s:st.s+r.gain,m:hito+combo};mon+=hito+combo;g.best=Math.max(g.best,g.st.s);
+  draw(r.gone,r.made,[spawn(g.st)]);
+  if(combo)gana(`Combo ×${r.made.length}: +${combo}`);
+  if(hito)say(`¡${b}! +${hito} monedas.${alcanzados(r.out)>alcanzados(st.t)?' Hay un hueco a la venta.':''}${libres()>cols?` Nueva colección: ${COLECCIONES[libres()-1].nombre}.`:''}`,6000)};
+const undo=()=>{const c=costeUndo();if(!g.hist.length||c>mon||quieto())return;
+  doble=false;mon-=c;g.st=g.hist.pop();say('');gana('');draw()};
+const elige=si=>{doble=si;say(si?'Toca el azulejo que quieres duplicar.':'',8000);draw()};
+// Duplicar no da puntos ni monedas, pero el azulejo nuevo cuenta para huecos, colecciones y objetivo.
+const duplica=t=>{const st=g.st,p=precioDoble(t.v);if(arrastre||p>mon)return;
+  const d={id:uid++,v:t.v*2,p:t.p},ts=st.t.map(o=>o.id===t.id?d:o),cols=libres();
+  keep();mon-=p;doble=false;g.st={...st,t:ts,m:-p};draw([t],[d.id]);
+  say([alcanzados(ts)>alcanzados(st.t)&&'Hay un hueco a la venta.',libres()>cols&&`Nueva colección: ${COLECCIONES[libres()-1].nombre}.`].filter(Boolean).join(' '),6000)};
+const compra=()=>{const st=g.st,p=precio(st.x);if(arrastre||!enVenta(st))return;
+  if(p>mon)return say(`Te faltan ${p-mon} monedas para abrir este hueco.`);
+  mon-=p;const x=st.x+1;                            // el hueco sigue abierto aunque se deshagan jugadas de esta partida
+  g.hist=g.hist.map(h=>h.id===st.id?{...h,x}:h);g.st={...st,x};draw();say('Hueco abierto. Dura toda la partida.')};
+const fresh=()=>{doble=false;if(g.st)keep();g.st={t:[],s:0,w:false,x:0,m:0,id:uid++};const f=[spawn(g.st),spawn(g.st)];draw([],[],f)};
+const again=()=>{fresh();say('Partida nueva. Con la flecha recuperas la anterior, gratis.')};
+const usa=m=>{doble=false;n=m;g=juegos[n]??={st:null,hist:[],best:0};tablero();if(g.st)draw();else fresh()};
+$('sizes').innerHTML=[3,4,5].map(m=>`<button value="${m}" aria-label="${m} por ${m}">${m}×${m}</button>`).join('');
+for(const b of $('sizes').children)b.onclick=()=>{if(b.value==n)return;usa(+b.value);say(`Tablero de ${n}×${n}: llega al ${META[n]}.`)};
+$('new').onclick=again;$('e2').onclick=again;$('e3').onclick=()=>{arrastre=false;compra()};
+toque($('dup'),()=>elige(!doble));$('e4').onclick=()=>elige(true);toque($('undo'),undo);
+$('e1').onclick=()=>{if(!g.st.w&&g.st.t.some(t=>t.v>=META[n])){g.st={...g.st,w:true};draw()}else undo()};
+
+/* ---------- Colecciones ---------- */
+$('cols').onclick=()=>{
+  visto=libres();$('cols').classList.remove('nuevo');save();
+  $('lista').innerHTML=COLECCIONES.map(c=>{const ok=top_>=c.pide;
+    return `<button class="col" value="${c.id}" aria-pressed="${c.id===col}"${ok?'':' disabled'}><span class="rot"><b>${c.nombre}</b><small>${c.id===col?'En uso':ok?'Desbloqueada':`Se desbloquea al llegar al ${c.pide}`}</small></span><span class="muestra">${[8,32,64,256,512,2048].map(v=>azulejo(c.id,v)).join('')}</span></button>`}).join('');
+  for(const b of $('lista').children)b.onclick=()=>{col=b.value;$('dlg').close();tablero();draw()};
+  $('dlg').showModal()};
+const filas=a=>a.map(([t,v])=>`<li><span>${t}</span><b>${v}</b></li>`).join('');
+$('mon').onclick=()=>{
+  $('ganas').innerHTML=filas([[`Hito: llegar al ${ABRE} en la partida`,`+${premioHito(ABRE)}`],['Cada hito siguiente (256, 512, 1024...)','el doble'],...[2,3,4].map(k=>[`Combo: ${k} uniones en una jugada`,`+${premioCombo(k)}`])]);
+  $('gastas').innerHTML=filas([['Deshacer una jugada (también se deshacen las monedas ganadas o gastadas en ella)',DESHACER],['Abrir el primer hueco, a la venta desde el 128',precio(0)],['Cada hueco siguiente (con el 256, el 512...)','el doble'],['Duplicar un azulejo pequeño, hasta el 16',precioDoble(2)],['Duplicar uno mayor (por ejemplo, 64 por el 128)','media cifra']]);
+  $('dm').showModal()};
+for(const[d,c]of[['dlg','cerrar'],['dm','cerrarm']]){$(c).onclick=()=>$(d).close();$(d).onclick=e=>{if(e.target===$(d))$(d).close()}}
+
+/* ---------- Teclado y gestos ---------- */
 const KEYS={ArrowLeft:0,ArrowUp:1,ArrowRight:2,ArrowDown:3,a:0,w:1,d:2,s:3};
 addEventListener('keydown',e=>{
+  if(quieto())return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;
   if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();return undo()}
   if(e.ctrlKey||e.metaKey||e.altKey||!(k in KEYS))return;
   e.preventDefault();move(KEYS[k])});
-let sw=null;const app=$('app');
-app.addEventListener('pointerdown',e=>{if(e.isPrimary&&!e.target.closest('button'))sw={x:e.clientX,y:e.clientY}});
+let sw=null;
+$('app').addEventListener('pointerdown',e=>{arrastre=false;if(e.isPrimary&&!e.target.closest('button:not(.hueco,.px)'))sw={x:e.clientX,y:e.clientY}});
 addEventListener('pointermove',e=>{if(!sw||!e.isPrimary)return;const x=e.clientX-sw.x,y=e.clientY-sw.y;
-  if(Math.max(Math.abs(x),Math.abs(y))<24)return;sw=null;move(Math.abs(x)>Math.abs(y)?(x<0?0:2):(y<0?1:3))});
-for(const n of['pointerup','pointercancel'])addEventListener(n,()=>sw=null);
+  if(Math.max(Math.abs(x),Math.abs(y))<24)return;sw=null;arrastre=true;move(Math.abs(x)>Math.abs(y)?(x<0?0:2):(y<0?1:3))});
+for(const ev of['pointerup','pointercancel'])addEventListener(ev,()=>sw=null);
 
-/* ---------- Arranque: recupera la partida guardada ---------- */
-const good=s=>s&&Array.isArray(s.t)&&s.t.length>0&&s.t.every(t=>t.p>=0&&t.p<16&&t.v>=2&&Number.isInteger(Math.log2(t.v)));
+/* ---------- Instalación y uso sin conexión (solo en la web publicada) ---------- */
+let pide=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();pide=e;$('inst').hidden=false});
+addEventListener('appinstalled',()=>{$('inst').hidden=true;say('Ya tienes el juego instalado.')});
+$('inst').onclick=async()=>{if(!pide)return;const p=pide;pide=null;$('inst').hidden=true;try{await p.prompt()}catch{}};
+if('serviceWorker'in navigator&&/(^|\.)github\.io$|^localhost$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- Arranque: recupera lo guardado ---------- */
+const good=(s,m)=>{const a=n;n=m;const ok=valida(s);n=a;return ok};
+const valida=s=>s&&Array.isArray(s.t)&&s.t.length>0&&new Set(s.t.map(t=>t.p)).size===s.t.length&&s.t.every(t=>casillas(s.x|0).includes(t.p)&&t.v>=2&&Number.isInteger(Math.log2(t.v)));
 let started=false;
 const start=d=>{if(started)return;started=true;
-  if(!good(d?.st))try{d=JSON.parse(localStorage.getItem(KEY))}catch{d=null}
-  if(d){best=d.best|0;top_=d.top||4;uid=d.uid||1}
-  if(good(d?.st)){st=d.st;hist=(d.hist||[]).filter(good);draw()}else fresh()};
+  if(!d?.st&&!d?.juegos)try{d=JSON.parse(localStorage.getItem(KEY))}catch{d=null}
+  if(d&&!d.juegos)d={...d,n:4,juegos:{4:{st:d.st,hist:d.hist,best:d.best}}};   // formato de la primera versión
+  if(d){top_=d.top||4;uid=d.uid||1;visto=d.visto|0;mon=Number.isInteger(d.mon)&&d.mon>=0?d.mon:INICIO;const limpia=s=>({...s,x:s.x|0,m:s.m|0,id:s.id|0});
+    if(COLECCIONES.some(c=>c.id===d.col&&top_>=c.pide))col=d.col;
+    for(const m of[3,4,5]){const j=d.juegos[m];if(j)juegos[m]={st:good(j.st,m)?limpia(j.st):null,hist:(j.hist||[]).filter(s=>good(s,m)).map(limpia),best:j.best|0}}}
+  usa(META[d?.n]?d.n:4);
+  if(!d)say('Desliza o usa las flechas para unir azulejos iguales.',7000)};
 const hot=window.claude?.hot;hot?.snapshot?.(data);
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 }
