@@ -77,8 +77,8 @@ svg text{font-family:Caprasimo,Georgia,serif;text-anchor:middle}
 #more button{padding:0 14px}
 /* Solo en la web publicada: la app y la copia de Claude no llevan privacidad.html */
 #in.web{--enlace:36px}
-#priv{display:block;width:max-content;margin:4px auto 0;padding:6px 12px;color:#fff;font-size:14px;line-height:20px}
-#priv:focus-visible{outline:3px solid #fff}
+#priv,#act{display:block;width:max-content;margin:4px auto 0;padding:6px 12px;color:#fff;font-size:14px;line-height:20px}
+#priv:focus-visible,#act:focus-visible{outline:3px solid #fff}
 #dup{margin-left:auto}
 #dup[aria-pressed=true]{background:var(--sun);color:var(--night)}
 #more #mon{position:relative;padding:0 10px;display:flex;align-items:center;gap:6px;font:400 18px/1 Caprasimo,Georgia,serif}
@@ -119,7 +119,7 @@ dialog h2{margin:0;font:400 30px/1.05 Caprasimo,Georgia,serif}
 <div id="sizes" role="group" aria-label="Tamaño del tablero"></div></div></header>
 <section id="board"><div id="grid"></div>
 <div id="end" role="dialog" aria-labelledby="et" hidden><h2 id="et"></h2><p id="ep"></p><div><button id="e1"></button><button id="e3">Abrir hueco</button><button id="e4">Duplicar un azulejo</button><button id="e2">Nueva partida</button></div></div></section>
-<footer id="foot"><div id="frieze" role="img"></div><div id="more"><button id="cols" class="dim">Azulejos</button><button id="inst" hidden>Instalar</button><button id="dup" class="dim" aria-label="Duplicar un azulejo" aria-pressed="false">×2</button><button id="mon" class="dim"><svg class="mo" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#ffc928"/><path d="M10 3L12.500 7.500L17 10L12.500 12.500L10 17L7.500 12.500L3 10L7.500 7.500Z" fill="#b4600f"/></svg><span id="nm">0</span><span id="gana" aria-hidden="true"></span></button></div><a id="priv" href="privacidad.html" hidden>Privacidad</a><p id="msg" role="status"></p></footer>
+<footer id="foot"><div id="frieze" role="img"></div><div id="more"><button id="cols" class="dim">Azulejos</button><button id="inst" hidden>Instalar</button><button id="dup" class="dim" aria-label="Duplicar un azulejo" aria-pressed="false">×2</button><button id="mon" class="dim"><svg class="mo" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#ffc928"/><path d="M10 3L12.500 7.500L17 10L12.500 12.500L10 17L7.500 12.500L3 10L7.500 7.500Z" fill="#b4600f"/></svg><span id="nm">0</span><span id="gana" aria-hidden="true"></span></button></div><a id="priv" href="privacidad.html" hidden>Privacidad</a><a id="act" href="https://play.google.com/store/apps/details?id=io.github.eusebiomontero.azulejos2048" hidden>Buscar actualizaciones</a><p id="msg" role="status"></p></footer>
 </main></div>
 <dialog id="dlg" aria-labelledby="dt"><header><h2 id="dt">Colecciones</h2><button id="cerrar" class="dim">Cerrar</button></header><div id="lista"></div></dialog>
 <dialog id="dm" aria-labelledby="dmt"><header><h2 id="dmt">Monedas</h2><button id="cerrarm" class="dim">Cerrar</button></header>
@@ -175,8 +175,9 @@ const stuck=st=>st.t.length===casillas(st.x).length&&![0,1,2,3].some(d=>slide(st
 const grid=$('grid'),els=new Map(),MONEDA=$('mon').querySelector('svg').outerHTML;
 const place=(e,p)=>{e.style.setProperty('--r',Math.floor(p/n));e.style.setProperty('--c',p%n)};
 // Chrome en Android no emite click si se toca justo después de deslizar: estos botones responden al levantar el dedo.
-let arrastre=false;
-const toque=(b,f)=>{let baja=false,ult=-1e9;
+// El click que llega después puede caer en otro botón que acaba de aparecer debajo: `ult` es común a todos para descartarlo.
+let arrastre=false,ult=-1e9;
+const toque=(b,f)=>{let baja=false;
   b.onpointerdown=e=>baja=e.isPrimary&&!e.button;b.onpointerleave=()=>baja=false;
   b.onpointerup=e=>{const si=baja&&!arrastre&&!b.disabled&&b.contains(document.elementFromPoint(e.clientX,e.clientY));baja=false;if(si){ult=performance.now();f()}};
   b.onclick=e=>{if(!e.detail||performance.now()-ult>700)f()}};
@@ -294,6 +295,8 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();pide=e;$('inst').h
 addEventListener('appinstalled',()=>{$('inst').hidden=true;say('Ya tienes el juego instalado.')});
 $('inst').onclick=async()=>{if(!pide)return;const p=pide;pide=null;$('inst').hidden=true;try{await p.prompt()}catch{}};
 if(/(^|\.)github\.io$|^localhost$/.test(location.hostname)){$('priv').hidden=false;$('in').classList.add('web');navigator.serviceWorker?.register('sw.js').catch(()=>{})}
+// En la app de Android, el enlace abre la ficha de Google Play, que ofrece «Actualizar» si hay una versión nueva.
+if(location.hostname==='appassets.androidplatform.net'){$('act').hidden=false;$('in').classList.add('web')}
 
 /* ---------- Arranque: recupera lo guardado ---------- */
 const good=(s,m)=>{const a=n;n=m;const ok=valida(s);n=a;return ok};

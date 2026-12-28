@@ -1,6 +1,8 @@
 package io.github.eusebiomontero.azulejos2048;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
@@ -98,7 +100,21 @@ public class JuegoActivity extends Activity {
 
         @Override
         public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest peticion) {
-            return true;                             // el juego no tiene enlaces: nunca sale de su página
+            if (peticion.hasGesture() && "play.google.com".equals(peticion.getUrl().getHost())) abreFicha(peticion.getUrl());
+            return true;                             // el juego nunca sale de su página
+        }
+
+        /** Abre la ficha del juego en Google Play o, si no está instalado, en el navegador. */
+        private void abreFicha(Uri web) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + getPackageName())));
+            } catch (ActivityNotFoundException sinPlay) {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, web));
+                } catch (ActivityNotFoundException sinNavegador) {
+                    // no hay con qué abrirla
+                }
+            }
         }
     }
 }

@@ -18,7 +18,7 @@ Una versión del juego 2048 en la que cada número es un azulejo pintado distint
 - **×2** duplica un azulejo. Cuesta 12 monedas hasta el 16, 20 el 32 y el doble por cada nivel más, y no da puntos ni monedas.
 - **Colecciones de azulejos.** La andaluza se desbloquea con el 512, la portuguesa con el 1024 y la modernista con el 2048.
 
-Se puede instalar en el móvil y jugar sin conexión. Todo se guarda en el navegador de cada dispositivo.
+Se puede instalar en el móvil y jugar sin conexión. Todo se guarda en el navegador de cada dispositivo. En la app de Android, «Buscar actualizaciones» abre su ficha de Google Play.
 
 ## Desarrollo
 
