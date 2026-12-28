@@ -1,0 +1,43 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'io.github.eusebiomontero.azulejos2048'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'io.github.eusebiomontero.azulejos2048'   // no puede cambiar una vez publicada en Google Play
+        minSdk 26
+        targetSdk 36
+        versionCode 1        // súbelo en cada versión publicada
+        versionName '1.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// La app lleva dentro los mismos archivos que la web: no hay una segunda copia del juego.
+abstract class CopiaJuego extends DefaultTask {
+    @InputFiles @PathSensitive(PathSensitivity.RELATIVE) abstract ConfigurableFileCollection getArchivos()
+    @OutputDirectory abstract DirectoryProperty getDestino()
+    @javax.inject.Inject abstract FileSystemOperations getFs()
+
+    @TaskAction void copia() {
+        fs.sync {
+            from(archivos)
+            into(destino.dir('juego'))
+        }
+    }
+}
+
+def copiaJuego = tasks.register('copiaJuego', CopiaJuego) {
+    archivos.from(fileTree(rootDir.parentFile) {
+        include 'index.html', 'azulejos.js', 'manifest.json', 'fonts/**', 'icons/**'
+    })
+}
+
+androidComponents {
+    onVariants(selector().all()) { variante ->
+        variante.sources.assets.addGeneratedSourceDirectory(copiaJuego) { it.destino }
+    }
+}
