@@ -19,7 +19,7 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:#fff;font:500 16px/1.4 Figtree,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #app{height:100%;container-type:size;touch-action:none}
 /* --w1: lado de una casilla respecto al ancho de la rejilla; --alto: alto del tablero respecto a su ancho */
-#in{--w1:.23;--alto:calc(1.015 + .93*var(--w1));--s:min(100cqw - 32px,(100cqh - 280px)/var(--alto),600px);--pad:calc(var(--s)*.036);--reja:calc(var(--s)*.928 - 6px);height:100%;display:grid;grid-template-columns:max(var(--s),min(100cqw - 32px,340px));justify-content:center;align-content:center;gap:14px;grid-template-areas:"top" "board" "foot"}
+#in{--w1:.23;--alto:calc(1.015 + .93*var(--w1));--s:min(100cqw - 32px,(100cqh - 280px - var(--enlace,0px))/var(--alto),600px);--pad:calc(var(--s)*.036);--reja:calc(var(--s)*.928 - 6px);height:100%;display:grid;grid-template-columns:max(var(--s),min(100cqw - 32px,340px));justify-content:center;align-content:center;gap:14px;grid-template-areas:"top" "board" "foot"}
 #in.basico{--alto:1}
 #top{grid-area:top;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
 h1{margin:0;font:400 clamp(34px,10cqw,48px)/.9 Caprasimo,Georgia,serif}
@@ -75,6 +75,10 @@ svg text{font-family:Caprasimo,Georgia,serif;text-anchor:middle}
 #more{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 #cols{position:relative}
 #more button{padding:0 14px}
+/* Solo en la web publicada: la app y la copia de Claude no llevan privacidad.html */
+#in.web{--enlace:36px}
+#priv{display:block;width:max-content;margin:4px auto 0;padding:6px 12px;color:#fff;font-size:14px;line-height:20px}
+#priv:focus-visible{outline:3px solid #fff}
 #dup{margin-left:auto}
 #dup[aria-pressed=true]{background:var(--sun);color:var(--night)}
 #more #mon{position:relative;padding:0 10px;display:flex;align-items:center;gap:6px;font:400 18px/1 Caprasimo,Georgia,serif}
@@ -115,7 +119,7 @@ dialog h2{margin:0;font:400 30px/1.05 Caprasimo,Georgia,serif}
 <div id="sizes" role="group" aria-label="Tamaño del tablero"></div></div></header>
 <section id="board"><div id="grid"></div>
 <div id="end" role="dialog" aria-labelledby="et" hidden><h2 id="et"></h2><p id="ep"></p><div><button id="e1"></button><button id="e3">Abrir hueco</button><button id="e4">Duplicar un azulejo</button><button id="e2">Nueva partida</button></div></div></section>
-<footer id="foot"><div id="frieze" role="img"></div><div id="more"><button id="cols" class="dim">Azulejos</button><button id="inst" hidden>Instalar</button><button id="dup" class="dim" aria-label="Duplicar un azulejo" aria-pressed="false">×2</button><button id="mon" class="dim"><svg class="mo" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#ffc928"/><path d="M10 3L12.500 7.500L17 10L12.500 12.500L10 17L7.500 12.500L3 10L7.500 7.500Z" fill="#b4600f"/></svg><span id="nm">0</span><span id="gana" aria-hidden="true"></span></button></div><p id="msg" role="status"></p></footer>
+<footer id="foot"><div id="frieze" role="img"></div><div id="more"><button id="cols" class="dim">Azulejos</button><button id="inst" hidden>Instalar</button><button id="dup" class="dim" aria-label="Duplicar un azulejo" aria-pressed="false">×2</button><button id="mon" class="dim"><svg class="mo" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#ffc928"/><path d="M10 3L12.500 7.500L17 10L12.500 12.500L10 17L7.500 12.500L3 10L7.500 7.500Z" fill="#b4600f"/></svg><span id="nm">0</span><span id="gana" aria-hidden="true"></span></button></div><a id="priv" href="privacidad.html" hidden>Privacidad</a><p id="msg" role="status"></p></footer>
 </main></div>
 <dialog id="dlg" aria-labelledby="dt"><header><h2 id="dt">Colecciones</h2><button id="cerrar" class="dim">Cerrar</button></header><div id="lista"></div></dialog>
 <dialog id="dm" aria-labelledby="dmt"><header><h2 id="dmt">Monedas</h2><button id="cerrarm" class="dim">Cerrar</button></header>
@@ -289,7 +293,7 @@ let pide=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();pide=e;$('inst').hidden=false});
 addEventListener('appinstalled',()=>{$('inst').hidden=true;say('Ya tienes el juego instalado.')});
 $('inst').onclick=async()=>{if(!pide)return;const p=pide;pide=null;$('inst').hidden=true;try{await p.prompt()}catch{}};
-if('serviceWorker'in navigator&&/(^|\.)github\.io$|^localhost$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(/(^|\.)github\.io$|^localhost$/.test(location.hostname)){$('priv').hidden=false;$('in').classList.add('web');navigator.serviceWorker?.register('sw.js').catch(()=>{})}
 
 /* ---------- Arranque: recupera lo guardado ---------- */
 const good=(s,m)=>{const a=n;n=m;const ok=valida(s);n=a;return ok};
