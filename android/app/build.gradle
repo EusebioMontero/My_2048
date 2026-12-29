@@ -10,7 +10,7 @@ android {
         applicationId 'io.github.eusebiomontero.azulejos2048'   // no puede cambiar una vez publicada en Google Play
         minSdk 26
         targetSdk 36
-        versionCode 3        // súbelo en cada versión publicada
+        versionCode 4        // súbelo en cada versión publicada
         versionName version_juego
     }
     compileOptions {

@@ -31,17 +31,33 @@ abre 10; viva; foto 3-reabierta
 busca() {   # escribe el centro del elemento de la pantalla con ese texto
   local i n
   for i in $(seq 10); do
-    adb shell uiautomator dump /sdcard/v.xml > /dev/null 2>&1 || true
+    adb shell rm -f /sdcard/v.xml       # si el volcado falla, no se lee el anterior
+    adb shell uiautomator dump /sdcard/v.xml > /tmp/volcado.txt 2>&1 || true
     n=$(adb shell cat /sdcard/v.xml 2> /dev/null | tr '>' '\n' | grep -E "(text|content-desc)=\"$1\"" | head -1 | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/') || true
     if [ -n "$n" ]; then set -- $n; echo "$((($1 + $3) / 2)) $((($2 + $4) / 2))"; return; fi
     sleep 2
   done
-  echo "No aparece «$1»" >&2; return 1
+  { echo "No aparece «$1». Volcado: $(cat /tmp/volcado.txt)"
+    echo "En pantalla:"; adb shell cat /sdcard/v.xml | tr '>' '\n' | grep -oE '(package|text|content-desc)="[^"]+"' | uniq | head -40
+    adb shell dumpsys activity activities | grep -E "ResumedActivity|mCurrentFocus"
+    adb logcat -d | grep -E "chromium|azulejos2048|ActivityTaskManager" | tail -40; } >&2 || true
+  foto error; return 1
 }
 pulsa() { local xy; xy=$(busca "$1"); adb shell input tap $xy; sleep 2; }
-pulsa Ayuda; busca "Buscar actualizaciones en Google Play" > /dev/null; foto 3b-ayuda
-pulsa Privacidad; busca "Política de privacidad" > /dev/null; viva; foto 3c-privacidad
-adb shell input keyevent BACK; sleep 3; viva; busca Ayuda > /dev/null
+# Tras cambiar de página, WebView a veces deja vacío el árbol de accesibilidad: solo da el título.
+# Por eso cada vez se comprueban el título y la imagen, y el texto debe leerse al menos en una.
+leidas=0; CRUDAS=$(mktemp -d)
+for vez in 1 2 3 4 5 6; do
+  adb shell am force-stop $APP; abre 6
+  pulsa Ayuda; busca "Buscar actualizaciones en Google Play" > /dev/null; foto 3b-ayuda
+  pulsa Privacidad; busca "Privacidad · 2048 en azulejos" > /dev/null; sleep 3; viva
+  foto "3c-privacidad-$vez"; adb exec-out screencap > "$CRUDAS/$vez.raw"
+  texto=no; if grep -q "Política de privacidad" <(adb shell cat /sdcard/v.xml); then texto=si; leidas=$((leidas + 1)); fi
+  echo "Privacidad, vez $vez: texto=$texto"
+  adb shell input keyevent BACK; sleep 3; viva; busca "2048 en azulejos" > /dev/null
+done
+[ $leidas -gt 0 ] || { echo "El texto de la privacidad no se ha leído ninguna vez"; exit 1; }
+python3 "$(dirname "$0")/compara.py" "$CRUDAS"/*.raw || { echo "La privacidad no se ve igual todas las veces"; exit 1; }
 
 adb shell cmd uimode night yes; sleep 5; viva; foto 4-oscuro
 adb shell cmd uimode night no; sleep 5
