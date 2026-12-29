@@ -26,6 +26,23 @@ distintas 1-inicio 2-jugadas "deslizar no mueve los azulejos"
 
 adb shell am force-stop $APP
 abre 10; viva; foto 3-reabierta
+
+# Ayuda y privacidad: se abren, y Atrás devuelve al juego.
+busca() {   # escribe el centro del elemento de la pantalla con ese texto
+  local i n
+  for i in $(seq 10); do
+    adb shell uiautomator dump /sdcard/v.xml > /dev/null 2>&1 || true
+    n=$(adb shell cat /sdcard/v.xml 2> /dev/null | tr '>' '\n' | grep -E "(text|content-desc)=\"$1\"" | head -1 | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/') || true
+    if [ -n "$n" ]; then set -- $n; echo "$((($1 + $3) / 2)) $((($2 + $4) / 2))"; return; fi
+    sleep 2
+  done
+  echo "No aparece «$1»" >&2; return 1
+}
+pulsa() { local xy; xy=$(busca "$1"); adb shell input tap $xy; sleep 2; }
+pulsa Ayuda; busca "Buscar actualizaciones en Google Play" > /dev/null; foto 3b-ayuda
+pulsa Privacidad; busca "Política de privacidad" > /dev/null; viva; foto 3c-privacidad
+adb shell input keyevent BACK; sleep 3; viva; busca Ayuda > /dev/null
+
 adb shell cmd uimode night yes; sleep 5; viva; foto 4-oscuro
 adb shell cmd uimode night no; sleep 5
 adb shell settings put system accelerometer_rotation 0

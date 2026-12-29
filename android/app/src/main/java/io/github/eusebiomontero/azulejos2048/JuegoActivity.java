@@ -23,6 +23,7 @@ import java.util.Map;
 public class JuegoActivity extends Activity {
     // Dominio reservado por Google para contenido local. Cambiarlo borraría las partidas guardadas.
     private static final String HOST = "appassets.androidplatform.net";
+    private static final String INICIO = "https://" + HOST + "/index.html";
     private static final Map<String, String> TIPOS = Map.of(
             "html", "text/html", "js", "text/javascript", "json", "application/json",
             "woff2", "font/woff2", "png", "image/png", "txt", "text/plain");
@@ -53,7 +54,7 @@ public class JuegoActivity extends Activity {
             });
         }
         setContentView(marco);
-        web.loadUrl("https://" + HOST + "/index.html");
+        web.loadUrl(INICIO);
     }
 
     @Override
@@ -74,9 +75,13 @@ public class JuegoActivity extends Activity {
         super.onDestroy();
     }
 
-    /** Atrás cierra la ventana abierta del juego; si no hay ninguna, sale. */
+    /** Atrás vuelve de la privacidad al juego o cierra su ventana abierta; si no hay ninguna, sale. */
     @Override
     public void onBackPressed() {
+        if (!INICIO.equals(web.getUrl())) {
+            web.loadUrl(INICIO);
+            return;
+        }
         web.evaluateJavascript(
                 "(()=>{const d=document.querySelector('dialog[open]');d?.close();return !!d})()",
                 cerrada -> { if (!"true".equals(cerrada)) finish(); });
@@ -100,8 +105,13 @@ public class JuegoActivity extends Activity {
 
         @Override
         public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest peticion) {
-            if (peticion.hasGesture() && "play.google.com".equals(peticion.getUrl().getHost())) abreFicha(peticion.getUrl());
-            return true;                             // el juego nunca sale de su página
+            Uri uri = peticion.getUrl();
+            if (HOST.equals(uri.getHost())) return false;    // el juego y su página de privacidad
+            if (peticion.hasGesture() && "https".equals(uri.getScheme())) {
+                if ("play.google.com".equals(uri.getHost())) abreFicha(uri);
+                else abre(uri);
+            }
+            return true;                             // lo demás se abre fuera de la app
         }
 
         /** Abre la ficha del juego en Google Play o, si no está instalado, en el navegador. */
@@ -109,11 +119,15 @@ public class JuegoActivity extends Activity {
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + getPackageName())));
             } catch (ActivityNotFoundException sinPlay) {
-                try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, web));
-                } catch (ActivityNotFoundException sinNavegador) {
-                    // no hay con qué abrirla
-                }
+                abre(web);
+            }
+        }
+
+        private void abre(Uri uri) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, uri));
+            } catch (ActivityNotFoundException sinNavegador) {
+                // no hay con qué abrirla
             }
         }
     }

@@ -56,9 +56,57 @@ const modernista=(()=>{
         :`<path d="M${pt(j,r1[j])}L${pt(s,r1[s])}L${pt(j,95)}Z" fill="${co[(j+2)%3]}"/><path d="M${pt(s,r1[s])}L${pt(s,95)}L${pt(j,95)}Z" fill="${co[j%3]}"/>`}
     return{bg:C,ink,arte:`<g stroke="${C}" stroke-width="2.4" stroke-linejoin="round">${arte}</g>`+disco(50,50,33.5,C)+disco(50,50,31,me)}}})();
 
-// pide = azulejo que hay que alcanzar, en cualquier tablero, para desbloquearla (en orden ascendente)
+/* Hidráulica: baldosa de cemento, mate, con hojas en diagonal y medias lunas en los bordes */
+const hidraulica=(()=>{
+  const C='#efe6d2',P='#2f6f78',M='#d9a13b',T='#c0583a',S='#7a9c4c',B='#7a2438',K='#33353b',A='#74a6cf',R='#e2a79b',V='#4b4a86';
+  // fondo, hojas, medias lunas, medallón, número
+  const N=[[C,'#d8ccb2','#cbbd9f',C,K],[A,C,'#3f749f',C,'#1f4a70'],[M,C,'#a8741c',C,K],[T,'#f0b48f','#83341d',C,'#83341d'],[S,'#dce5c4','#4c6a3c',C,'#38522b'],[B,R,'#4c1220',C,B],[K,'#a9a79f',M,C,K],[C,P,P,P,C],[R,B,B,B,C],[V,M,C,M,K],[P,M,C,K,M],
+  [C,T,K,T,C],[K,A,T,A,K],[M,K,B,K,M],[S,C,B,B,C],[A,V,C,V,C],[T,C,K,C,K]];
+  return i=>{const[bg,ho,lu,me,ink]=N[i%N.length];
+    return{bg,ink,arte:[[50,0],[100,50],[50,100],[0,50]].map(([x,y])=>disco(x,y,21,lu)+disco(x,y,13,bg)+disco(x,y,6,lu)).join('')
+      +`<g fill="${ho}">${gira(4,'<path d="M50 -20Q72 4 50 30Q28 4 50 -20"/>',45)}</g><g stroke="${bg}" stroke-width="2">${gira(4,'<path d="M50 -20V16"/>',45)}</g>`
+      +`<path d="M36 14H64L86 36V64L64 86H36L14 64V36Z" fill="${bg}"/><path d="M37.500 18H62.500L82 37.500V62.500L62.500 82H37.500L18 62.500V37.500Z" fill="${me}"/>`}}})();
+
+/* Mudéjar: fondo de rombos, como en las torres de Teruel, con medallón lobulado */
+const mudejar=(()=>{
+  const C='#f5ecd9',V='#1f7f4f',L='#d08a4e',M='#5d3a78',H='#e8b440',A='#2559a8',N='#26222b',T='#a63c22',Q='#5fbfb4';
+  // rombos: color, segundo color y centro; medallón, número
+  const P=[[C,'#e6d8bd','#cdb992',C,N],[Q,'#93d6cd','#2b8a80',C,'#14584f'],[H,'#f3d07c','#b57f14',C,N],[V,'#4ea678','#0f5030',C,'#0f5030'],[T,'#c9624a','#6e2210',C,'#7d2814'],[A,'#5b87ca','#143a78',C,'#143a78'],[N,'#4a4452',H,C,N],[M,'#82609c',C,M,C],[C,V,H,V,C],[H,N,C,N,H],[T,H,N,H,N],
+  [C,A,N,A,C],[V,H,C,H,N],[N,Q,C,Q,N],[M,Q,H,C,M],[C,T,N,T,C],[A,H,C,N,H]];
+  return i=>{const[a,b,c,me,ink]=P[i%P.length];let fondo='';
+    for(let y=0;y<=8;y++)for(let x=y%2;x<=8;x+=2){const X=x*12.5,Y=y*12.5,r=(k,f)=>`<path d="M${X} ${Y-12.5*k}L${X+12.5*k} ${Y}L${X} ${Y+12.5*k}L${X-12.5*k} ${Y}Z" fill="${f}"/>`;
+      fondo+=r(.84,y%4<2?b:a)+r(.36,c)}
+    const lobulos=(d,r,f)=>`<g fill="${f}">${gira(8,`<circle cx="50" cy="${50-d}" r="${r}"/>`)}</g>`+disco(50,50,d,f);
+    return{bg:me===C?C:a,ink,arte:fondo+lobulos(26,13,me===C?c:C)+lobulos(25,11,me)}}})();
+
+/* Otomana: tulipanes y hojas curvas, como la loza de Iznik */
+const otomana=(()=>{
+  const A='#1f3f94',T='#23a3ab',R='#d5402b',E='#2f8f5b',Y='#f3bd3a',M='#7b3f86',D='#162650',S='#f3a99b';
+  // fondo, tulipán, hojas, medallón, número
+  const P=[[W,'#c5d3e6','#d9e2ee',W,A],[T,W,'#a5e0e0',W,'#0d5a60'],[S,R,W,W,'#a02a18'],[Y,R,W,W,D],[E,W,'#a8dcb4',W,'#1a5a38'],[R,W,Y,W,'#a02a18'],[A,W,'#7fa3e8',W,A],[W,R,T,R,W],[M,Y,'#d0a4d8',Y,D],[D,R,T,T,D],[T,Y,D,D,Y],
+  [W,A,E,A,W],[Y,A,E,E,W],[R,D,S,D,W],[E,Y,D,Y,D],[S,M,A,M,W],[A,Y,R,R,W]];
+  const tulipan='<path d="M50 24C38 20 34 8 37 -7C42 -4 45 0 46 4C47 -2 48 -8 50 -13C52 -8 53 -2 54 4C55 0 58 -4 63 -7C66 8 62 20 50 24Z"/>';
+  const hoja='<path d="M29 6C38 -1 47 2 50 14C42 10 36 9 29 6ZM71 6C62 -1 53 2 50 14C58 10 64 9 71 6Z"/>';
+  return i=>{const[bg,tu,ho,me,ink]=P[i%P.length];
+    return{bg,ink,arte:`<g fill="${ho}">${gira(4,hoja)}</g><g fill="${tu}">${gira(4,tulipan,45)}</g><g fill="${bg}">${gira(4,'<circle cx="50" cy="12" r="3.500"/>',45)}</g>`
+      +`<g fill="${tu}">${gira(4,'<circle cx="50" cy="4" r="3"/>')}</g>`+disco(50,50,34,bg)+disco(50,50,31.5,me)}}})();
+
+/* Japonesa: olas en abanico alrededor del sol */
+const japonesa=(()=>{
+  const C='#faf5ea',I='#24406e',A='#7fc0d6',Y='#f0b429',R='#cf3a2e',J='#3d9a78',O='#ee8a4a',U='#6b4a93',K='#23262f',F='#f2a7b8';
+  // ola, espuma, medallón, número
+  const P=[[C,'#d5dbe2',C,I],[A,C,C,'#1d5468'],[F,C,C,'#8c2c48'],[Y,C,C,'#5b3d00'],[J,C,C,'#175440'],[R,C,C,'#9c231a'],[I,C,C,I],[O,K,K,O],[U,F,F,'#43276a'],[K,Y,Y,K],[I,R,R,C],
+  [J,Y,Y,K],[C,R,R,C],[A,I,I,C],[Y,U,U,C],[K,F,F,K],[R,K,K,C]];
+  return i=>{const[ola,es,me,ink]=P[i%P.length];let arte='';
+    for(let y=0;y<=7;y++)for(let x=y%2;x<=4;x+=2)arte+=[25,20,14,8].map((r,k)=>disco(x*25,y*12.5+12.5,r,k%2?ola:es)+(k?'':disco(x*25,y*12.5+12.5,23,ola))).join('');
+    return{bg:ola,ink,arte:arte+disco(50,50,34,ola)+disco(50,50,31,me)}}})();
+
+// Las de `pide` se desbloquean al alcanzar ese azulejo en cualquier tablero (en orden ascendente).
+// Las de `precio` se compran con monedas y van siempre después.
 const COLECCIONES=[{id:'clasica',nombre:'Clásica',pide:0,dibuja:clasica},{id:'andaluza',nombre:'Andaluza',pide:512,dibuja:andaluza},
-{id:'portuguesa',nombre:'Portuguesa',pide:1024,dibuja:portuguesa},{id:'modernista',nombre:'Modernista',pide:2048,dibuja:modernista}];
+{id:'portuguesa',nombre:'Portuguesa',pide:1024,dibuja:portuguesa},{id:'modernista',nombre:'Modernista',pide:2048,dibuja:modernista},
+{id:'hidraulica',nombre:'Hidráulica',precio:80,dibuja:hidraulica},{id:'mudejar',nombre:'Mudéjar',precio:120,dibuja:mudejar},
+{id:'otomana',nombre:'Otomana',precio:160,dibuja:otomana},{id:'japonesa',nombre:'Japonesa',precio:200,dibuja:japonesa}];
 const azulejo=(id,v,numero=true)=>{
   const{bg,ink,arte}=COLECCIONES.find(c=>c.id===id).dibuja(Math.log2(v)-1),s=String(v),fs=[0,38,34,27,22,18,15][s.length]||13;
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${bg}"/>${arte}${numero?`<text x="50" y="${50+fs*.35}" font-size="${fs}" fill="${ink}">${s}</text>`:disco(50,50,12,ink)}<path d="M0 0H100L97 3H3V97L0 100Z" fill="#fff" opacity=".45"/><path d="M100 100V0L97 3V97H3L0 100Z" fill="#0a1a50" opacity=".22"/></svg>`};
