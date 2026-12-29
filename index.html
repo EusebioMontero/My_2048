@@ -79,8 +79,8 @@ svg text{font-family:Caprasimo,Georgia,serif;text-anchor:middle}
 #more{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 #cols{position:relative}
 #more button{padding:0 14px}
-#romper,.basico #ayuda{margin-left:auto}
-#more #romper{width:46px;padding:0;display:grid;place-content:center}
+#undo,#mon,.basico #ayuda{margin-left:auto}
+#acts #romper{flex:none;width:46px;padding:0;display:grid;place-content:center}
 #romper svg{width:26px;height:26px}
 #more #ayuda{width:46px;padding:0;border-radius:50%;font:400 24px/1 Caprasimo,Georgia,serif}
 #dup[aria-pressed=true],#romper[aria-pressed=true]{background:var(--sun);color:var(--night)}
@@ -117,7 +117,7 @@ dialog h2{margin:0;font:400 30px/1.05 Caprasimo,Georgia,serif}
 .rot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;align-items:baseline}
 .muestra{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
 .col:disabled .muestra{filter:grayscale(1);opacity:.45}
-@container (max-width:384px){#new span{display:none}#more button{padding:0 10px}}
+@container (max-width:384px){#acts{gap:6px}#dup{padding:0 12px}#new span{display:none}#more button{padding:0 10px}}
 /* Si no cabe en la fila, queda en la ayuda */
 @container (max-width:430px){#inst{display:none}}
 @container (min-aspect-ratio:13/10) and (max-height:620px){
@@ -130,10 +130,10 @@ dialog h2{margin:0;font:400 30px/1.05 Caprasimo,Georgia,serif}
 <div id="opc"><button id="modo" role="switch" aria-checked="true"><i></i>Avanzado</button><div id="sizes" role="group" aria-label="Tamaño del tablero"></div></div>
 <div id="acts"><button id="new" aria-label="Nueva partida">Nueva<span> partida</span></button>
 <button id="undo" class="dim" aria-label="Deshacer" title="Deshacer"><svg viewBox="0 0 24 24" style="width:24px;height:24px" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4L3.5 8.5L8 13M4 8.5H14a6 6 0 0 1 0 12H9"/></svg><span id="coste"></span></button>
-<button id="dup" class="dim" aria-label="Duplicar un azulejo" aria-pressed="false">Duplicar</button></div></header>
+<button id="dup" class="dim" aria-label="Duplicar un azulejo" aria-pressed="false">Duplicar</button><button id="romper" class="dim" aria-label="Romper un azulejo" title="Romper un azulejo" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g transform="rotate(45 12 12)"><path d="M4.500 3.500H15.500L20 7.500V9H4.500Z"/><path d="M10 10.500H14V22a1.500 1.500 0 0 1-1.500 1.500H11.500A1.500 1.500 0 0 1 10 22Z"/></g></svg></button></div></header>
 <section id="board"><div id="grid"></div>
 <div id="end" role="dialog" aria-labelledby="et" hidden><h2 id="et"></h2><p id="ep"></p><div><button id="e1"></button><button id="e3">Abrir hueco</button><button id="e4">Duplicar</button><button id="e5">Romper</button><button id="e2">Nueva partida</button></div></div></section>
-<footer id="foot"><div id="frieze" role="img"></div><div id="more"><button id="cols" class="dim">Azulejos</button><button id="inst" hidden>Instalar</button><button id="romper" class="dim" aria-label="Romper un azulejo" title="Romper un azulejo" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g transform="rotate(45 12 12)"><path d="M4.500 3.500H15.500L20 7.500V9H4.500Z"/><path d="M10 10.500H14V22a1.500 1.500 0 0 1-1.500 1.500H11.500A1.500 1.500 0 0 1 10 22Z"/></g></svg></button><button id="mon" class="dim"><svg class="mo" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#ffc928"/><path d="M10 3L12.500 7.500L17 10L12.500 12.500L10 17L7.500 12.500L3 10L7.500 7.500Z" fill="#b4600f"/></svg><span id="nm">0</span><span id="gana" aria-hidden="true"></span></button><button id="ayuda" class="dim" aria-label="Ayuda" title="Ayuda">?</button></div><p id="msg" role="status"></p></footer>
+<footer id="foot"><div id="frieze" role="img"></div><div id="more"><button id="cols" class="dim">Azulejos</button><button id="inst" hidden>Instalar</button><button id="mon" class="dim"><svg class="mo" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#ffc928"/><path d="M10 3L12.500 7.500L17 10L12.500 12.500L10 17L7.500 12.500L3 10L7.500 7.500Z" fill="#b4600f"/></svg><span id="nm">0</span><span id="gana" aria-hidden="true"></span></button><button id="ayuda" class="dim" aria-label="Ayuda" title="Ayuda">?</button></div><p id="msg" role="status"></p></footer>
 </main></div>
 <dialog id="dlg" aria-labelledby="dt"><header><h2 id="dt">Colecciones</h2><button id="cerrar" class="dim">Cerrar</button></header><p id="saldo" class="precio"></p><div id="lista"></div></dialog>
 <dialog id="dm" class="txt" aria-labelledby="dmt"><header><h2 id="dmt">Monedas</h2><button id="cerrarm" class="dim">Cerrar</button></header>
@@ -150,8 +150,8 @@ dialog h2{margin:0;font:400 30px/1.05 Caprasimo,Georgia,serif}
 const $=i=>document.getElementById(i),KEY='azulejos2048',nf=new Intl.NumberFormat('es-ES');
 /* Versión y novedades: al subir VERSION, la lista se muestra una vez a quien ya jugaba. La app de Android toma de aquí su versionName. */
 const VERSION='1.2.0';
-const NOVEDADES=[['Martillo','Junto a las monedas. Rompe el azulejo que te estorbe y deja libre su casilla. Cuesta 20 monedas.'],
-  ['«Duplicar», más a mano','El botón «×2» se llama ahora «Duplicar» y está junto a deshacer.'],
+const NOVEDADES=[['Martillo','Rompe el azulejo que te estorbe y deja libre su casilla. Cuesta 20 monedas.'],
+  ['«Duplicar», más a mano','El botón «×2» se llama ahora «Duplicar» y está junto a deshacer y al martillo.'],
   ['También nuevo','Cuatro colecciones para comprar con monedas, en «Azulejos», y la ayuda, en el botón «?».']];
 const META={3:512,4:2048,5:8192};                  // objetivo de cada tablero
 const meta=()=>avanzado||n>3?META[n]:256;           // sin huecos, el 3×3 no da para mucho más
