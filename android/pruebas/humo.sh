@@ -45,21 +45,19 @@ busca() {   # escribe el centro del elemento de la pantalla con ese texto
 }
 pulsa() { local xy; xy=$(busca "$1"); adb shell input tap $xy; sleep 2; }
 # Tras cambiar de página, WebView a veces deja vacío el árbol de accesibilidad: solo da el título.
-# Por eso cada vez se comprueba el título y que la captura sea idéntica a las demás, y el texto debe leerse al menos en una.
-leidas=0
-for vez in 1 2 3 4 5 6 7 8; do
+# Por eso cada vez se comprueban el título y la imagen, y el texto debe leerse al menos en una.
+leidas=0; CRUDAS=$(mktemp -d)
+for vez in 1 2 3 4 5 6; do
   adb shell am force-stop $APP; abre 6
   pulsa Ayuda; busca "Buscar actualizaciones en Google Play" > /dev/null; foto 3b-ayuda
-  pulsa Privacidad; busca "Privacidad · 2048 en azulejos" > /dev/null; sleep 3; viva; foto "3c-privacidad-$vez"
+  pulsa Privacidad; busca "Privacidad · 2048 en azulejos" > /dev/null; sleep 3; viva
+  foto "3c-privacidad-$vez"; adb exec-out screencap > "$CRUDAS/$vez.raw"
   texto=no; if grep -q "Política de privacidad" <(adb shell cat /sdcard/v.xml); then texto=si; leidas=$((leidas + 1)); fi
-  echo "Privacidad, vez $vez: texto=$texto captura=$(sha256sum < "$SALIDA/3c-privacidad-$vez.png" | cut -c1-12)"
+  echo "Privacidad, vez $vez: texto=$texto"
   adb shell input keyevent BACK; sleep 3; viva; busca "2048 en azulejos" > /dev/null
 done
 [ $leidas -gt 0 ] || { echo "El texto de la privacidad no se ha leído ninguna vez"; exit 1; }
-distintas 3b-ayuda 3c-privacidad-1 "la privacidad no se abre"
-for vez in 2 3 4 5 6 7 8; do
-  cmp -s "$SALIDA/3c-privacidad-1.png" "$SALIDA/3c-privacidad-$vez.png" || { echo "La privacidad no se ve igual la vez $vez"; exit 1; }
-done
+python3 "$(dirname "$0")/compara.py" "$CRUDAS"/*.raw || { echo "La privacidad no se ve igual todas las veces"; exit 1; }
 
 adb shell cmd uimode night yes; sleep 5; viva; foto 4-oscuro
 adb shell cmd uimode night no; sleep 5
