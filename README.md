@@ -16,9 +16,9 @@ Una versión del juego 2048 en la que cada número es un azulejo pintado distint
 - **Deshacer** cuesta 6 monedas y también revierte las monedas ganadas o gastadas en esa jugada. Recuperar la partida anterior tras pulsar «Nueva partida» es gratis.
 - **Huecos.** Bajo el tablero hay una fila de huecos. Llegar al 128, 256, 512... los pone a la venta por 30, 60, 120... monedas. Duran una partida.
 - **×2** duplica un azulejo. Cuesta 12 monedas hasta el 16, 20 el 32 y el doble por cada nivel más, y no da puntos ni monedas.
-- **Colecciones de azulejos.** La andaluza se desbloquea con el 512, la portuguesa con el 1024 y la modernista con el 2048.
+- **Colecciones de azulejos.** La andaluza se desbloquea con el 512, la portuguesa con el 1024 y la modernista con el 2048. La hidráulica (80 monedas), la mudéjar (120), la otomana (160) y la japonesa (200) se compran.
 
-Se puede instalar en el móvil y jugar sin conexión. Todo se guarda en el navegador de cada dispositivo. En la app de Android, «Buscar actualizaciones» abre su ficha de Google Play.
+Se puede instalar en el móvil y jugar sin conexión. Todo se guarda en el navegador de cada dispositivo. El botón «?» abre la ayuda, con la guía, la privacidad y las novedades. En la app de Android también lleva a su ficha de Google Play para buscar actualizaciones.
 
 ## Desarrollo
 
@@ -32,7 +32,7 @@ La web no tiene dependencias ni compilación.
 
 ### Publicar una versión de Android
 
-1. Sube `versionCode` y `versionName` en `android/app/build.gradle`.
+1. En `index.html`, sube `VERSION` y escribe `NOVEDADES`: se muestran una vez tras actualizar, también en la web. En `android/app/build.gradle`, sube `versionCode`.
 2. Al subir el cambio, el flujo «Android» de GitHub Actions compila, prueba en un emulador y guarda el APK y el AAB sin firmar en el artefacto `sin-firmar` de la ejecución.
 3. Firma los dos con la clave del juego, que no está en este repositorio: el APK con `apksigner` y el AAB con `jarsigner`.
 4. Sustituye `2048-azulejos.apk` por el APK firmado y sube el AAB a Google Play.
