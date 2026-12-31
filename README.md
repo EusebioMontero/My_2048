@@ -18,6 +18,7 @@ Una versión del juego 2048 en la que cada número es un azulejo pintado distint
 - **Duplicar** convierte un azulejo en el siguiente. Cuesta 12 monedas hasta el 16, 20 el 32 y el doble por cada nivel más, y no da puntos ni monedas.
 - **Romper.** El martillo quita un azulejo por 20 monedas. El mayor no se puede romper, salvo que haya otro igual.
 - **Colecciones de azulejos.** La andaluza se desbloquea con el 512, la portuguesa con el 1024 y la modernista con el 2048. La hidráulica (80 monedas), la mudéjar (120), la otomana (160) y la japonesa (200) se compran.
+- **Logros.** Hay 18, en el botón de la copa: 12 para los dos modos y 6 para el avanzado. Se guardan en el dispositivo, no se pierden al deshacer y no dan monedas.
 
 Se puede instalar en el móvil y jugar sin conexión. Todo se guarda en el navegador de cada dispositivo. El botón «?» abre la ayuda, con la guía, la privacidad y las novedades. En la app de Android también lleva a su ficha de Google Play para buscar actualizaciones.
 
@@ -25,7 +26,7 @@ Se puede instalar en el móvil y jugar sin conexión. Todo se guarda en el naveg
 
 La web no tiene dependencias ni compilación.
 
-- `index.html`: reglas, pantalla y economía. Los precios y premios están juntos, bajo «Economía».
+- `index.html`: reglas, pantalla y economía. Los precios y premios están juntos, bajo «Economía», y los logros, bajo «Logros».
 - `azulejos.js`: dibujo de los azulejos y lista de colecciones.
 - `sw.js`: copia para jugar sin conexión. Si añades o renombras archivos, actualiza su lista y sube el número de versión.
 - `privacidad.html`: política de privacidad, enlazada desde Google Play.
