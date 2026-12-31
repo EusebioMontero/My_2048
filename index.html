@@ -78,7 +78,8 @@ svg text{font-family:Caprasimo,Georgia,serif;text-anchor:middle}
 #frieze{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:2px}
 #frieze span{aspect-ratio:1;background:var(--deep);border-radius:3px}
 #more{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-#cols{position:relative}
+#cols,#logros{position:relative}
+#more #logros{width:46px;padding:0;display:grid;place-content:center}#logros svg{width:25px;height:25px}
 #more button{padding:0 14px}
 #undo,#mon,.basico #ayuda{margin-left:auto}
 #acts #romper{flex:none;width:46px;padding:0;display:grid;place-content:center}
@@ -101,9 +102,18 @@ svg text{font-family:Caprasimo,Georgia,serif;text-anchor:middle}
 .accesos #act{background:var(--sun);color:var(--night)}
 #dn li{display:block;padding:10px 0}#dn li b{display:block}
 #jugar{width:100%;margin-top:16px}
-#cols.nuevo::after{content:"";position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:50%;background:var(--sun)}
+#cols.nuevo::after,#logros.nuevo::after{content:"";position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:50%;background:var(--sun)}
 #msg{position:absolute;inset:4px 0 auto;z-index:6;margin:0;padding:10px 14px;border-radius:6px;background:#fff;color:var(--night);font-weight:700;font-size:15px;pointer-events:none}
 #msg:empty{display:none}
+#logro{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;z-index:8;width:max-content;max-width:min(400px,100% - 24px);transform:translateX(-50%);pointer-events:none}
+#logro div{display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 12px;align-items:center;padding:8px 18px 8px 8px;border-radius:10px;background:var(--sun);color:var(--night);box-shadow:0 6px 0 var(--deep);animation:baja .22s ease-out both}
+#logro svg{grid-row:1/3;border-radius:4px}#logro small{font:700 14px/1.2 Figtree,system-ui,sans-serif;align-self:end}#logro b{font:400 21px/1.15 Caprasimo,Georgia,serif;align-self:start}
+@keyframes baja{from{transform:translateY(-130%)}}
+#cuantos{margin:0 0 4px;font-weight:700}
+#dg h3{margin:16px 0 0}
+#dg li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;justify-content:initial;align-items:center}
+#dg li svg{border-radius:4px}#dg li b,#dg li small{display:block}#dg li small{font:500 15px/1.35 Figtree,system-ui,sans-serif}
+#dg li.falta svg{filter:grayscale(1);opacity:.45}
 dialog{width:min(560px,100% - 24px);max-height:calc(100% - 24px);padding:18px;border:0;border-radius:10px;background:var(--bg);color:#fff;overflow-y:auto;overscroll-behavior:contain}
 dialog::backdrop{background:rgb(6 14 48/.72)}
 dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
@@ -118,13 +128,13 @@ dialog h2{margin:0;font:400 30px/1.05 Caprasimo,Georgia,serif}
 .rot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;align-items:baseline}
 .muestra{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
 .col:disabled .muestra{filter:grayscale(1);opacity:.45}
-@container (max-width:384px){#acts{gap:6px}#dup{padding:0 12px}#new span{display:none}#more button{padding:0 10px}}
+@container (max-width:384px){#acts{gap:6px}#dup{padding:0 12px}#new span{display:none}#more{gap:6px}#more button{padding:0 10px}}
 /* Si no cabe en la fila, queda en la ayuda */
-@container (max-width:430px){#inst{display:none}}
+@container (max-width:490px){#inst{display:none}}
 @container (min-aspect-ratio:13/10) and (max-height:620px){
 #in{--s:min((100cqh - 34px)/var(--alto),50cqw);grid-template-columns:minmax(0,300px) var(--s);grid-template-areas:"top board" "foot board";column-gap:28px;align-content:center}
-#top{grid-template-columns:1fr;align-self:end}dl{text-align:left}#foot{align-self:start}h1{font-size:40px}#new span,#inst{display:none}}
-@media(prefers-reduced-motion:reduce){.t,#modo i::after{transition:none}.new svg,.pop svg,.roto svg{animation:none}}
+#top{grid-template-columns:1fr;align-self:end}dl{text-align:left}#foot{align-self:start}h1{font-size:40px}#new span,#inst{display:none}#more{gap:6px}#more button{padding:0 10px}}
+@media(prefers-reduced-motion:reduce){.t,#modo i::after{transition:none}.new svg,.pop svg,.roto svg,#logro div{animation:none}}
 </style></head><body>
 <div id="app"><main id="in">
 <header id="top"><h1>2048</h1><dl><div><dt>Puntos</dt><dd id="score">0</dd></div><div><dt>Récord</dt><dd id="best">0</dd></div></dl>
@@ -134,9 +144,10 @@ dialog h2{margin:0;font:400 30px/1.05 Caprasimo,Georgia,serif}
 <button id="dup" class="dim" aria-label="Duplicar un azulejo" aria-pressed="false">Duplicar</button><button id="romper" class="dim" aria-label="Romper un azulejo" title="Romper un azulejo" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g transform="rotate(45 12 12)"><path d="M4.500 3.500H15.500L20 7.500V9H4.500Z"/><path d="M10 10.500H14V22a1.500 1.500 0 0 1-1.500 1.500H11.500A1.500 1.500 0 0 1 10 22Z"/></g></svg></button></div></header>
 <section id="board"><div id="grid"></div><canvas id="chispas" aria-hidden="true" hidden></canvas>
 <div id="end" role="dialog" aria-labelledby="et" hidden><h2 id="et"></h2><p id="ep"></p><div><button id="e1"></button><button id="e3">Abrir hueco</button><button id="e4">Duplicar</button><button id="e5">Romper</button><button id="e2">Nueva partida</button></div></div></section>
-<footer id="foot"><div id="frieze" role="img"></div><div id="more"><button id="cols" class="dim">Azulejos</button><button id="inst" hidden>Instalar</button><button id="mon" class="dim"><svg class="mo" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#ffc928"/><path d="M10 3L12.500 7.500L17 10L12.500 12.500L10 17L7.500 12.500L3 10L7.500 7.500Z" fill="#b4600f"/></svg><span id="nm">0</span><span id="gana" aria-hidden="true"></span></button><button id="ayuda" class="dim" aria-label="Ayuda" title="Ayuda">?</button></div><p id="msg" role="status"></p></footer>
-</main></div>
+<footer id="foot"><div id="frieze" role="img"></div><div id="more"><button id="cols" class="dim">Azulejos</button><button id="logros" class="dim" aria-label="Logros" title="Logros"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3H17V10a5 5 0 0 1-10 0Z"/><path d="M7 5H3.500V7a4 4 0 0 0 4 4M17 5H20.500V7a4 4 0 0 1-4 4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 14H13V18H16.500V21H7.500V18H11Z"/></svg></button><button id="inst" hidden>Instalar</button><button id="mon" class="dim"><svg class="mo" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#ffc928"/><path d="M10 3L12.500 7.500L17 10L12.500 12.500L10 17L7.500 12.500L3 10L7.500 7.500Z" fill="#b4600f"/></svg><span id="nm">0</span><span id="gana" aria-hidden="true"></span></button><button id="ayuda" class="dim" aria-label="Ayuda" title="Ayuda">?</button></div><p id="msg" role="status"></p></footer>
+</main><div id="logro" role="status"></div></div>
 <dialog id="dlg" aria-labelledby="dt"><header><h2 id="dt">Colecciones</h2><button id="cerrar" class="dim">Cerrar</button></header><p id="saldo" class="precio"></p><div id="lista"></div></dialog>
+<dialog id="dg" class="txt" aria-labelledby="dgt"><header><h2 id="dgt">Logros</h2><button id="cerrarg" class="dim">Cerrar</button></header><p id="cuantos"></p><div id="llista"></div></dialog>
 <dialog id="dm" class="txt" aria-labelledby="dmt"><header><h2 id="dmt">Monedas</h2><button id="cerrarm" class="dim">Cerrar</button></header>
 <h3>Cómo se ganan</h3><ul id="ganas"></ul><h3>En qué se gastan</h3><ul id="gastas"></ul>
 <p>Las monedas sirven en todos los tableros y pasan de una partida a otra. Los huecos duran una partida.</p></dialog>
@@ -150,10 +161,10 @@ dialog h2{margin:0;font:400 30px/1.05 Caprasimo,Georgia,serif}
 {
 const $=i=>document.getElementById(i),KEY='azulejos2048',nf=new Intl.NumberFormat('es-ES');
 /* Versión y novedades: al subir VERSION, la lista se muestra una vez a quien ya jugaba. La app de Android toma de aquí su versionName. */
-const VERSION='1.2.0';
-const NOVEDADES=[['Martillo','Rompe el azulejo que te estorbe y deja libre su casilla. Cuesta desde 20 monedas.'],
-  ['«Duplicar», más a mano','El botón «×2» se llama ahora «Duplicar» y está junto a deshacer y al martillo.'],
-  ['También nuevo','Cuatro colecciones para comprar con monedas, en «Azulejos», y la ayuda, en el botón «?».']];
+const VERSION='1.2.1';
+const NOVEDADES=[['Combos con explosiones','Si unes varias parejas en una jugada, estallan una tras otra, cada vez con más fuerza.'],
+  ['Logros','Hay 18 por conseguir. Míralos en el botón de la copa; los que ya cumplías están apuntados.'],
+  ['Precios que suben','Cada vez que duplicas o rompes un azulejo, volver a hacerlo cuesta más. En la partida siguiente se empieza otra vez por el precio inicial.']];
 const META={3:512,4:2048,5:8192};                  // objetivo de cada tablero
 const meta=()=>avanzado||n>3?META[n]:256;           // sin huecos, el 3×3 no da para mucho más
 const ABRE=128;                                    // pone a la venta el primer hueco; cada vez que se dobla, otro
@@ -252,8 +263,8 @@ const draw=(gone=[],made=[],fresh=[])=>{
   if(eligiendo)for(const t of st.t){const rompe=eligiendo==='romper',p=rompe?precioRomper(st):precioDoble(t.v,st),fijo=rompe&&!rompible(st,t),b=document.createElement('button');
     b.className='px';b.disabled=p>mon||fijo;b.innerHTML=fijo?'':`<span class="precio">${MONEDA}${p}</span>`;
     b.setAttribute('aria-label',fijo?`El ${t.v} es tu mayor azulejo y no se rompe`:`${rompe?'Romper':'Duplicar'} el ${t.v} por ${p} monedas`);toque(b,()=>rompe?romper(t):duplica(t));els.get(t.id).append(b)}
-  save()};
-const data=()=>({ver:2,avanzado,n,col,mon,top:top_,visto,uid,compradas,vista,juegos,basicos});
+  mira(gone.length,made.length);save()};
+const data=()=>({ver:2,avanzado,n,col,mon,top:top_,visto,uid,compradas,vista,logros,logrosVistos,juegos,basicos});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data()))}catch{}};
 let aviso;const say=(m,ms=3500)=>{clearTimeout(aviso);$('msg').textContent=m;if(m)aviso=setTimeout(()=>$('msg').textContent='',ms)};
 
@@ -316,7 +327,7 @@ const move=d=>{
   const nueva=libres()>cols?` Nueva colección: ${COLECCIONES[libres()-1].nombre}.`:'';
   if(hito)say(`¡${b}! +${hito} monedas.${alcanzados(r.out)>alcanzados(st.t)?' Hay un hueco a la venta.':''}${nueva}`,6000);else if(nueva)say(nueva,6000)};
 const undo=()=>{const c=costeUndo();if(!g.hist.length||c>mon||quieto())return;
-  eligiendo='';mon-=c;g.st=g.hist.pop();say('');gana('');draw()};
+  eligiendo='';mon-=c;const u=g.hist.pop();g.st=u.id===g.st.id?{...u,u:1}:u;say('');gana('');draw()};
 const elige=q=>{eligiendo=eligiendo===q?'':q;say(eligiendo?`Toca el azulejo que quieres ${q}.`:'',8000);draw()};
 // Duplicar no da puntos ni monedas, pero el azulejo nuevo cuenta para huecos, colecciones y objetivo.
 const duplica=t=>{const st=g.st,p=precioDoble(t.v,st);if(arrastre||p>mon)return;
@@ -340,6 +351,46 @@ toque($('new'),again);toque($('e2'),again);toque($('e3'),compra);
 for(const i of['dup','e4'])toque($(i),()=>elige('duplicar'));for(const i of['romper','e5'])toque($(i),()=>elige('romper'));toque($('undo'),undo);
 // Al llegar al objetivo, el avanzado permite seguir; en el básico la partida termina.
 toque($('e1'),()=>{if(!g.st.w&&g.st.t.some(t=>t.v>=meta())){g.st={...g.st,w:true};draw()}else undo()});
+
+/* ---------- Logros ---------- */
+// Se consiguen una vez, valen para todos los tableros y no se pierden al deshacer. No dan monedas.
+// Cada uno: [id, nombre, cómo se consigue, azulejo de fondo, dibujo o texto, condición].
+// st.u vale 1 si se ha deshecho alguna jugada de la partida.
+// La condición recibe la partida, el azulejo mayor, las uniones de la jugada y la herramienta usada.
+const trazo=d=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`,macizo=d=>`<path d="${d}" fill="currentColor"/>`;
+const llega=(v,nombre)=>['a'+v,nombre,`Llega al ${v}.`,v,String(v),(st,m)=>top_>=v||m>=v];
+const combo=(k,nombre,v)=>['c'+k,nombre,`Une ${k} parejas en una sola jugada.`,v,'×'+k,(st,m,uniones)=>uniones>=k];
+const LOGROS=[
+  ['En los dos modos',[llega(128,'Primera hornada'),llega(512,'Buen oficio'),llega(1024,'Mano maestra'),llega(2048,'Obra cumbre'),llega(4096,'Más allá'),
+    combo(3,'Triple',4),combo(4,'Póquer',8),combo(5,'Repóquer',32),
+    ['limpio','Taller recogido','Quédate con 5 azulejos o menos cuando ya tengas el 128.',16,trazo('M3 3H21V21H3Z')+macizo('M6 13H11V18H6Z'),(st,m)=>m>=128&&st.t.length<=5],
+    ['pulso','Pulso firme','Llega al 1024 en una partida sin deshacer ninguna jugada.',64,trazo('M8 4L3.5 8.5L8 13M4 8.5H14a6 6 0 0 1 0 12H9M20 2L3 22'),(st,m)=>m>=1024&&!st.u],
+    ['t3','Pequeño formato','Cumple el objetivo del tablero de 3×3: el 512, o el 256 en básico.',256,'3×3',(st,m)=>n===3&&m>=meta()],
+    ['t5','Gran mural','Cumple el objetivo del tablero de 5×5: el 8192.',512,'5×5',(st,m)=>n===5&&m>=meta()]]],
+  ['Solo en el avanzado',[
+    ['romper','A martillazos','Rompe un azulejo.',32,$('romper').querySelector('svg').innerHTML,(st,m,u,uso)=>uso==='romper'],
+    ['duplicar','Dos por uno','Duplica un azulejo.',128,'×2',(st,m,u,uso)=>uso==='duplicar'],
+    ['hueco','Hacer sitio','Abre un hueco.',8,trazo('M8 11V7.500a4 4 0 0 1 7.500-2')+macizo('M5 10.500H19V21H5Z'),st=>st.x>0],
+    ['huecos','Fila completa','Abre todos los huecos en una partida.',1024,macizo('M1 9H6V15H1ZM7 9H12V15H7ZM13 9H18V15H13ZM19 9H24V15H19Z'),st=>st.x>=n],
+    ['hucha','Hucha llena','Junta 250 monedas.',4,macizo('M12 1L15.500 8.500L23 12L15.500 15.500L12 23L8.500 15.500L1 12L8.500 8.500Z'),()=>avanzado&&mon>=250],
+    ['todas','Coleccionista','Consigue todas las colecciones de azulejos.',2048,macizo('M3 3H11V11H3ZM13 3H21V11H13ZM3 13H11V21H3ZM13 13H21V21H13Z'),()=>COLECCIONES.every(tengo)]]]];
+const TODOS=LOGROS.flatMap(([,l])=>l);
+let logros=[],logrosVistos=0,callado=true;           // callado: al abrir el juego, lo ya cumplido se apunta sin avisos
+const medalla=l=>azulejo(col,l[3],l[4]);
+const cola=[];let enCola=0;
+const anuncia=()=>{const l=cola.shift();enCola=l?setTimeout(anuncia,3200):0;
+  $('logro').innerHTML=l?`<div>${medalla(l)}<small>Logro conseguido</small><b>${l[1]}</b></div>`:''};
+// Lo llama draw() con los azulejos que desaparecen y los que nacen de una unión. Unir k parejas quita 2k y hace k;
+// duplicar quita uno y hace otro; romper solo quita uno.
+const mira=(quita,hace)=>{const uso=quita!==1?'':hace?'duplicar':'romper',m=mayor(g.st.t);
+  for(const l of TODOS)if(!logros.includes(l[0])&&l[5](g.st,m,uso?0:hace,uso)){logros.push(l[0]);if(!callado)cola.push(l)}
+  if(cola.length&&!enCola)anuncia();
+  $('logros').classList.toggle('nuevo',logros.length>logrosVistos)};
+$('logros').onclick=()=>{
+  logrosVistos=logros.length;$('logros').classList.remove('nuevo');save();
+  $('cuantos').textContent=`Tienes ${logros.length} de ${TODOS.length}.`;
+  $('llista').innerHTML=LOGROS.map(([t,l])=>`<h3>${t}</h3><ul>${l.map(x=>{const ok=logros.includes(x[0]);return`<li class="${ok?'':'falta'}">${medalla(x)}<span><b>${x[1]}${ok?' ✓':''}</b><small>${x[2]}${ok?' Conseguido.':''}</small></span></li>`}).join('')}</ul>`).join('');
+  $('dg').showModal();$('dg').scrollTop=0};
 
 /* ---------- Colecciones ---------- */
 $('cols').onclick=()=>{
@@ -367,6 +418,7 @@ $('mon').onclick=()=>{
 $('ayuda').onclick=()=>{
   $('guia').innerHTML=[['Cómo se juega',`Desliza el dedo, o usa las flechas, para mover todos los azulejos a la vez. Dos iguales que chocan se unen y suman: 2 y 2 hacen 4. En este tablero, el objetivo es el ${meta()}. La partida acaba cuando no queda ningún movimiento.`],
     ['Un consejo','Guarda el azulejo mayor en una esquina y ve uniendo los demás hacia él.'],
+    ['Logros',`Hay ${TODOS.length}, en el botón de la copa. Valen para todos los tableros y no se pierden al deshacer.`],
     ['Básico y avanzado','El básico es el 2048 de siempre, con deshacer gratis. El avanzado añade monedas, huecos, duplicar y romper. Se cambia con el interruptor de arriba.'],
     ['Monedas','Se ganan en el avanzado, al llegar al 128, 256, 512... y con los combos: unir varios azulejos en una jugada, que estallan uno tras otro. Toca tus monedas para ver los precios.'],
     ['Huecos','Son casillas extra bajo el tablero, a la venta desde el 128. Duran una partida.'],
@@ -378,7 +430,7 @@ const novedades=()=>{
   $('dn').showModal();$('dn').scrollTop=0};
 $('nov').onclick=()=>{$('da').close();novedades()};
 $('dn').addEventListener('close',()=>{vista=VERSION;save()});
-for(const[d,c]of[['dlg','cerrar'],['dm','cerrarm'],['da','cerrara'],['dn','jugar']]){$(c).onclick=()=>$(d).close();$(d).onclick=e=>{if(e.target===$(d))$(d).close()}}
+for(const[d,c]of[['dlg','cerrar'],['dg','cerrarg'],['dm','cerrarm'],['da','cerrara'],['dn','jugar']]){$(c).onclick=()=>$(d).close();$(d).onclick=e=>{if(e.target===$(d))$(d).close()}}
 
 /* ---------- Teclado y gestos ---------- */
 const KEYS={ArrowLeft:0,ArrowUp:1,ArrowRight:2,ArrowDown:3,a:0,w:1,d:2,s:3};
@@ -417,9 +469,11 @@ const start=d=>{if(started)return;started=true;
     compradas=COLECCIONES.filter(c=>c.precio&&d.compradas?.includes?.(c.id)).map(c=>c.id);vista=d.vista||'';
     if(COLECCIONES.some(c=>c.id===d.col&&tengo(c)))col=d.col;
     avanzado=d.avanzado!==false;
+    logros=TODOS.map(l=>l[0]).filter(i=>d.logros?.includes?.(i));logrosVistos=Math.min(d.logrosVistos|0,logros.length);
     for(const[de,a]of[[d.juegos,juegos],[d.basicos||{},basicos]])for(const m of[3,4,5]){const j=de[m];if(j)a[m]={st:good(j.st,m)?limpia(j.st):null,hist:(j.hist||[]).filter(s=>good(s,m)).map(limpia),best:j.best|0}}}
   usa(META[d?.n]?d.n:4);
   if(vista!==VERSION)novedades();
+  callado=false;
   if(!d)say('Desliza o usa las flechas para unir azulejos iguales.',7000)};
 const hot=window.claude?.hot;hot?.snapshot?.(data);
 if(hot?.ready)hot.ready(start);else start(hot?.data);

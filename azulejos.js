@@ -107,7 +107,8 @@ const COLECCIONES=[{id:'clasica',nombre:'Clásica',pide:0,dibuja:clasica},{id:'a
 {id:'portuguesa',nombre:'Portuguesa',pide:1024,dibuja:portuguesa},{id:'modernista',nombre:'Modernista',pide:2048,dibuja:modernista},
 {id:'hidraulica',nombre:'Hidráulica',precio:80,dibuja:hidraulica},{id:'mudejar',nombre:'Mudéjar',precio:120,dibuja:mudejar},
 {id:'otomana',nombre:'Otomana',precio:160,dibuja:otomana},{id:'japonesa',nombre:'Japonesa',precio:200,dibuja:japonesa}];
+// numero: true pinta el valor; un texto o un trozo de SVG (casilla de 24×24) lo sustituye, y false deja solo un punto.
 const azulejo=(id,v,numero=true)=>{
-  const{bg,ink,arte}=COLECCIONES.find(c=>c.id===id).dibuja(Math.log2(v)-1),s=String(v),fs=[0,38,34,27,22,18,15][s.length]||13;
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${bg}"/>${arte}${numero?`<text x="50" y="${50+fs*.35}" font-size="${fs}" fill="${ink}">${s}</text>`:disco(50,50,12,ink)}<path d="M0 0H100L97 3H3V97L0 100Z" fill="#fff" opacity=".45"/><path d="M100 100V0L97 3V97H3L0 100Z" fill="#0a1a50" opacity=".22"/></svg>`};
+  const{bg,ink,arte}=COLECCIONES.find(c=>c.id===id).dibuja(Math.log2(v)-1),s=typeof numero==='string'?numero:String(v),fs=[0,38,34,27,22,18,15][s.length]||13;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${bg}"/>${arte}${s[0]==='<'?`<g transform="translate(28.400 28.400) scale(1.8)" style="color:${ink}">${s}</g>`:numero?`<text x="50" y="${50+fs*.35}" font-size="${fs}" fill="${ink}">${s}</text>`:disco(50,50,12,ink)}<path d="M0 0H100L97 3H3V97L0 100Z" fill="#fff" opacity=".45"/><path d="M100 100V0L97 3V97H3L0 100Z" fill="#0a1a50" opacity=".22"/></svg>`};
 return{COLECCIONES,azulejo}})();
