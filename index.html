@@ -160,10 +160,10 @@ dialog h2{margin:0;font:400 30px/1.05 Caprasimo,Georgia,serif}
 {
 const $=i=>document.getElementById(i),KEY='azulejos2048',nf=new Intl.NumberFormat('es-ES');
 /* Versión y novedades: al subir VERSION, la lista se muestra una vez a quien ya jugaba. La app de Android toma de aquí su versionName. */
-const VERSION='1.2.0';
-const NOVEDADES=[['Martillo','Rompe el azulejo que te estorbe y deja libre su casilla. Cuesta desde 20 monedas.'],
-  ['«Duplicar», más a mano','El botón «×2» se llama ahora «Duplicar» y está junto a deshacer y al martillo.'],
-  ['También nuevo','Cuatro colecciones para comprar con monedas, en «Azulejos», y la ayuda, en el botón «?».']];
+const VERSION='1.2.1';
+const NOVEDADES=[['Combos con explosiones','Si unes varias parejas en una jugada, estallan una tras otra, cada vez con más fuerza.'],
+  ['Logros','Hay 18 por conseguir. Míralos en el botón de la copa; los que ya cumplías están apuntados.'],
+  ['Precios que suben','Cada vez que duplicas o rompes un azulejo, volver a hacerlo cuesta más. En la partida siguiente se empieza otra vez por el precio inicial.']];
 const META={3:512,4:2048,5:8192};                  // objetivo de cada tablero
 const meta=()=>avanzado||n>3?META[n]:256;           // sin huecos, el 3×3 no da para mucho más
 const ABRE=128;                                    // pone a la venta el primer hueco; cada vez que se dobla, otro
