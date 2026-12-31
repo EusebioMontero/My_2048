@@ -161,7 +161,7 @@ dialog h2{margin:0;font:400 30px/1.05 Caprasimo,Georgia,serif}
 const $=i=>document.getElementById(i),KEY='azulejos2048',nf=new Intl.NumberFormat('es-ES');
 /* Versión y novedades: al subir VERSION, la lista se muestra una vez a quien ya jugaba. La app de Android toma de aquí su versionName. */
 const VERSION='1.2.0';
-const NOVEDADES=[['Martillo','Rompe el azulejo que te estorbe y deja libre su casilla. Cuesta 20 monedas.'],
+const NOVEDADES=[['Martillo','Rompe el azulejo que te estorbe y deja libre su casilla. Cuesta desde 20 monedas.'],
   ['«Duplicar», más a mano','El botón «×2» se llama ahora «Duplicar» y está junto a deshacer y al martillo.'],
   ['También nuevo','Cuatro colecciones para comprar con monedas, en «Azulejos», y la ayuda, en el botón «?».']];
 const META={3:512,4:2048,5:8192};                  // objetivo de cada tablero
@@ -170,14 +170,17 @@ const ABRE=128;                                    // pone a la venta el primer 
 /* Economía */
 const DESHACER=6,ROMPER=20,INICIO=20;
 const precio=k=>30*2**k;                            // hueco k: 30, 60, 120...
-const precioDoble=v=>Math.max(12,v*5/8);            // duplicar un azulejo; siempre cuesta más que las monedas que ayuda a ganar
+const subida=(base,usos)=>base*(1+usos/2);          // cada uso en la partida encarece el siguiente en la mitad del precio inicial
+const precioDoble=(v,st)=>subida(Math.max(12,v*5/8),st.d);   // duplicar un azulejo; siempre cuesta más que las monedas que ayuda a ganar
+const precioRomper=st=>subida(ROMPER,st.r);      // 20, 30, 40...
 const premioHito=v=>v<ABRE?0:8*v/ABRE;              // 128: 8, 256: 16, 512: 32... una vez por partida
 const premioCombo=k=>k*(k-1)/2;                     // k uniones en una jugada: 2 dan 1, 3 dan 3, 4 dan 6...
 const {COLECCIONES,azulejo}=AZULEJOS;
 
 /* ---------- Estado ---------- */
 // juegos[n] = {st, hist:[st...], best}, con st = {t:fichas, s:puntos, w:objetivo ya celebrado,
-//   x:huecos abiertos, m:monedas ganadas (o gastadas, si es negativo) en la última jugada, id:partida}
+//   x:huecos abiertos, m:monedas ganadas (o gastadas, si es negativo) en la última jugada, id:partida,
+//   d y r:veces que se ha duplicado y roto en la partida}
 // Ficha: {id,v,p}, con p = fila*n + columna. La fila n es la de las casillas extra.
 // Cada modo tiene sus propias partidas y récords. El básico es el 2048 clásico: sin monedas, huecos, duplicar ni romper, y deshacer es gratis.
 let avanzado=true,n=4,juegos={},basicos={},col='clasica',top_=4,visto=0,uid=1,mon=INICIO,compradas=[],vista=VERSION,g;   // vista: última versión cuyas novedades se han visto
@@ -244,8 +247,8 @@ const draw=(gone=[],made=[],fresh=[])=>{
   timer=setTimeout(sweep,130);
   $('score').textContent=nf.format(st.s);$('best').textContent=nf.format(g.best);$('nm').textContent=nf.format(mon);$('mon').setAttribute('aria-label',`${mon} monedas. Ver cómo se ganan`);
   const cu=costeUndo(),sinUndo=!g.hist.length||cu>mon;$('undo').disabled=sinUndo;$('coste').textContent=cu<0?'+'+-cu:cu||'';$('undo').setAttribute('aria-label',cu<0?`Deshacer y recuperar ${-cu} monedas`:cu?`Deshacer por ${cu} monedas`:'Deshacer');
-  const sinDoble=!avanzado||!st.t.some(t=>precioDoble(t.v)<=mon);$('dup').disabled=sinDoble;$('dup').setAttribute('aria-pressed',eligiendo==='duplicar');
-  const sinRomper=!avanzado||mon<ROMPER||!st.t.some(t=>rompible(st,t));$('romper').disabled=sinRomper;$('romper').setAttribute('aria-pressed',eligiendo==='romper');
+  const sinDoble=!avanzado||!st.t.some(t=>precioDoble(t.v,st)<=mon);$('dup').disabled=sinDoble;$('dup').setAttribute('aria-pressed',eligiendo==='duplicar');
+  const sinRomper=!avanzado||mon<precioRomper(st)||!st.t.some(t=>rompible(st,t));$('romper').disabled=sinRomper;$('romper').setAttribute('aria-pressed',eligiendo==='romper');
   const max=Math.max(...st.t.map(t=>t.v)),over=stuck(st),win=!st.w&&max>=meta();
   top_=Math.max(top_,max);
   $('cols').classList.toggle('nuevo',libres()>Math.max(visto,1));
@@ -255,7 +258,7 @@ const draw=(gone=[],made=[],fresh=[])=>{
   $('end').hidden=eligiendo||!(over||win);$('e4').hidden=win||sinDoble;$('e5').hidden=win||sinRomper;$('e1').disabled=!win&&sinUndo;$('e1').hidden=win&&!avanzado;$('e3').hidden=win||!enVenta(st);$('e3').disabled=precio(st.x)>mon;$('e3').textContent=`Abrir hueco (${precio(st.x)})`;
   if(win){$('et').textContent=`¡Has llegado a ${meta()}!`;$('ep').textContent=avanzado?`Es el objetivo del tablero de ${n}×${n}, pero la partida sigue. Ahora, a por el ${meta()*2}.`:`Partida completada con ${nf.format(st.s)} puntos.`;$('e1').textContent='Seguir jugando'}
   else if(over){$('et').textContent='No quedan jugadas';$('ep').textContent=`${nf.format(st.s)} puntos, con el ${max} como mejor azulejo.${avanzado?` Tienes ${nf.format(mon)} monedas.`:''}`;$('e1').textContent=cu>0?`Deshacer (${cu})`:'Deshacer'}
-  if(eligiendo)for(const t of st.t){const rompe=eligiendo==='romper',p=rompe?ROMPER:precioDoble(t.v),fijo=rompe&&!rompible(st,t),b=document.createElement('button');
+  if(eligiendo)for(const t of st.t){const rompe=eligiendo==='romper',p=rompe?precioRomper(st):precioDoble(t.v,st),fijo=rompe&&!rompible(st,t),b=document.createElement('button');
     b.className='px';b.disabled=p>mon||fijo;b.innerHTML=fijo?'':`<span class="precio">${MONEDA}${p}</span>`;
     b.setAttribute('aria-label',fijo?`El ${t.v} es tu mayor azulejo y no se rompe`:`${rompe?'Romper':'Duplicar'} el ${t.v} por ${p} monedas`);toque(b,()=>rompe?romper(t):duplica(t));els.get(t.id).append(b)}
   mira(gone.length,made.length);save()};
@@ -281,18 +284,18 @@ const undo=()=>{const c=costeUndo();if(!g.hist.length||c>mon||quieto())return;
   eligiendo='';mon-=c;const u=g.hist.pop();g.st=u.id===g.st.id?{...u,u:1}:u;say('');gana('');draw()};
 const elige=q=>{eligiendo=eligiendo===q?'':q;say(eligiendo?`Toca el azulejo que quieres ${q}.`:'',8000);draw()};
 // Duplicar no da puntos ni monedas, pero el azulejo nuevo cuenta para huecos, colecciones y objetivo.
-const duplica=t=>{const st=g.st,p=precioDoble(t.v);if(arrastre||p>mon)return;
+const duplica=t=>{const st=g.st,p=precioDoble(t.v,st);if(arrastre||p>mon)return;
   const d={id:uid++,v:t.v*2,p:t.p},ts=st.t.map(o=>o.id===t.id?d:o),cols=libres();
-  keep();mon-=p;eligiendo='';g.st={...st,t:ts,m:-p};draw([t],[d.id]);
-  say([alcanzados(ts)>alcanzados(st.t)&&'Hay un hueco a la venta.',libres()>cols&&`Nueva colección: ${COLECCIONES[libres()-1].nombre}.`].filter(Boolean).join(' '),6000)};
+  keep();mon-=p;eligiendo='';g.st={...st,t:ts,m:-p,d:st.d+1};draw([t],[d.id]);
+  say(['Duplicar sube de precio en esta partida.',alcanzados(ts)>alcanzados(st.t)&&'Hay un hueco a la venta.',libres()>cols&&`Nueva colección: ${COLECCIONES[libres()-1].nombre}.`].filter(Boolean).join(' '),6000)};
 // Romper quita un azulejo. El mayor no se rompe, salvo que haya otro igual: rehacerlo volvería a dar su hito.
-const romper=t=>{const st=g.st;if(arrastre||ROMPER>mon||!rompible(st,t))return;
-  keep();mon-=ROMPER;eligiendo='';g.st={...st,t:st.t.filter(o=>o.id!==t.id),m:-ROMPER};els.get(t.id)?.classList.add('roto');draw([t]);say('')};
+const romper=t=>{const st=g.st,p=precioRomper(st);if(arrastre||p>mon||!rompible(st,t))return;
+  keep();mon-=p;eligiendo='';g.st={...st,t:st.t.filter(o=>o.id!==t.id),m:-p,r:st.r+1};els.get(t.id)?.classList.add('roto');draw([t]);say(`El próximo azulejo que rompas costará ${precioRomper(g.st)} monedas.`)};
 const compra=()=>{const st=g.st,p=precio(st.x);if(arrastre||!enVenta(st))return;
   if(p>mon)return say(`Te faltan ${p-mon} monedas para abrir este hueco.`);
   mon-=p;const x=st.x+1;                            // el hueco sigue abierto aunque se deshagan jugadas de esta partida
   g.hist=g.hist.map(h=>h.id===st.id?{...h,x}:h);g.st={...st,x};draw();say('Hueco abierto. Dura toda la partida.')};
-const fresh=()=>{eligiendo='';if(g.st)keep();g.st={t:[],s:0,w:false,x:0,m:0,id:uid++};const f=[spawn(g.st),spawn(g.st)];draw([],[],f)};
+const fresh=()=>{eligiendo='';if(g.st)keep();g.st={t:[],s:0,w:false,x:0,m:0,d:0,r:0,id:uid++};const f=[spawn(g.st),spawn(g.st)];draw([],[],f)};
 const again=()=>{fresh();say('Partida nueva. Con la flecha recuperas la anterior'+(avanzado?', gratis.':'.'))};
 const usa=m=>{eligiendo='';n=m;g=(avanzado?juegos:basicos)[n]??={st:null,hist:[],best:0};tablero();if(g.st)draw();else fresh()};
 $('sizes').innerHTML=[3,4,5].map(m=>`<button value="${m}" aria-label="${m} por ${m}">${m}×${m}</button>`).join('');
@@ -362,7 +365,7 @@ $('dlg').addEventListener('close',()=>confirma='');
 const filas=a=>a.map(([t,v])=>`<li><span>${t}</span><b>${v}</b></li>`).join('');
 $('mon').onclick=()=>{
   $('ganas').innerHTML=filas([[`Hito: llegar al ${ABRE} en la partida`,`+${premioHito(ABRE)}`],['Cada hito siguiente (256, 512, 1024...)','el doble'],...[2,3,4].map(k=>[`Combo: ${k} uniones en una jugada`,`+${premioCombo(k)}`])]);
-  $('gastas').innerHTML=filas([['Deshacer una jugada (también se deshacen las monedas ganadas o gastadas en ella)',DESHACER],['Abrir el primer hueco, a la venta desde el 128',precio(0)],['Cada hueco siguiente (con el 256, el 512...)','el doble'],['Duplicar un azulejo pequeño, hasta el 16',precioDoble(2)],['Duplicar el 32',precioDoble(32)],['Cada azulejo siguiente (64, 128, 256...)','el doble'],['Romper un azulejo con el martillo',ROMPER],['Colecciones de azulejos',`${Math.min(...COLECCIONES.filter(c=>c.precio).map(c=>c.precio))} o más`]]);
+  $('gastas').innerHTML=filas([['Deshacer una jugada (también se deshacen las monedas ganadas o gastadas en ella)',DESHACER],['Abrir el primer hueco, a la venta desde el 128',precio(0)],['Cada hueco siguiente (con el 256, el 512...)','el doble'],['Duplicar un azulejo pequeño, hasta el 16',precioDoble(2,g.st)],['Duplicar el 32',precioDoble(32,g.st)],['Cada azulejo siguiente (64, 128, 256...)','el doble'],['Romper un azulejo con el martillo',precioRomper(g.st)],['Cada vez que duplicas o rompes, ese precio sube hasta la próxima partida','+ la mitad del inicial'],['Colecciones de azulejos',`${Math.min(...COLECCIONES.filter(c=>c.precio).map(c=>c.precio))} o más`]]);
   $('dm').showModal()};
 
 /* ---------- Ayuda y novedades ---------- */
@@ -373,7 +376,7 @@ $('ayuda').onclick=()=>{
     ['Básico y avanzado','El básico es el 2048 de siempre, con deshacer gratis. El avanzado añade monedas, huecos, duplicar y romper. Se cambia con el interruptor de arriba.'],
     ['Monedas','Se ganan en el avanzado, al llegar al 128, 256, 512... y al unir varios azulejos en una jugada. Toca tus monedas para ver los precios.'],
     ['Huecos','Son casillas extra bajo el tablero, a la venta desde el 128. Duran una partida.'],
-    ['Duplicar y romper',`«Duplicar» convierte el azulejo que elijas en el siguiente. El martillo rompe uno por ${ROMPER} monedas y deja libre su casilla; el mayor no se puede romper.`],
+    ['Duplicar y romper',`«Duplicar» convierte el azulejo que elijas en el siguiente. El martillo rompe uno y deja libre su casilla; el mayor no se puede romper. Cada vez que usas una de las dos herramientas, su precio sube; en la partida siguiente vuelve al inicial.`],
     ['Azulejos','Unas colecciones se desbloquean al llegar al 512, 1024 y 2048. Las demás se compran con monedas.']].map(([t,p])=>`<h3>${t}</h3><p>${p}</p>`).join('');
   $('ver').textContent=`Versión ${VERSION}`;$('da').showModal();$('da').scrollTop=0};
 const novedades=()=>{
@@ -416,7 +419,7 @@ let started=false;
 const start=d=>{if(started)return;started=true;
   if(!d?.st&&!d?.juegos)try{d=JSON.parse(localStorage.getItem(KEY))}catch{d=null}
   if(d&&!d.juegos)d={...d,n:4,juegos:{4:{st:d.st,hist:d.hist,best:d.best}}};   // formato de la primera versión
-  if(d){top_=d.top||4;uid=d.uid||1;visto=d.visto|0;mon=Number.isInteger(d.mon)&&d.mon>=0?d.mon:INICIO;const limpia=s=>({...s,x:s.x|0,m:s.m|0,id:s.id|0});
+  if(d){top_=d.top||4;uid=d.uid||1;visto=d.visto|0;mon=Number.isInteger(d.mon)&&d.mon>=0?d.mon:INICIO;const limpia=s=>({...s,x:s.x|0,m:s.m|0,d:s.d|0,r:s.r|0,id:s.id|0});
     compradas=COLECCIONES.filter(c=>c.precio&&d.compradas?.includes?.(c.id)).map(c=>c.id);vista=d.vista||'';
     if(COLECCIONES.some(c=>c.id===d.col&&tengo(c)))col=d.col;
     avanzado=d.avanzado!==false;
