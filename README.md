@@ -16,9 +16,9 @@ Una versión del juego 2048 en la que cada número es un azulejo pintado distint
 - **Explosiones.** En los dos modos, las uniones de un combo estallan una tras otra, de la menor a la mayor y cada vez con más fuerza. No detienen el juego.
 - **Deshacer** cuesta 6 monedas y también revierte las monedas ganadas o gastadas en esa jugada. Recuperar la partida anterior tras pulsar «Nueva partida» es gratis.
 - **Huecos.** Bajo el tablero hay una fila de huecos. Llegar al 128, 256, 512... los pone a la venta por 30, 60, 120... monedas. Duran una partida.
-- **Duplicar** convierte un azulejo en el siguiente. Cuesta 12 monedas hasta el 16, 20 el 32 y el doble por cada nivel más, y no da puntos ni monedas.
+- **Duplicar** convierte un azulejo en el siguiente. Cuesta 12 monedas, sea cual sea el azulejo, y no da puntos ni monedas.
 - **Romper.** El martillo quita un azulejo por 20 monedas. El mayor no se puede romper, salvo que haya otro igual.
-- **Precios que suben.** Cada vez que duplicas, duplicar se encarece en la mitad de su precio inicial (12, 18, 24...), y lo mismo pasa al romper (20, 30, 40...). Cada herramienta lleva su cuenta, y las dos vuelven al precio inicial en la partida siguiente. Deshacer también deshace la subida.
+- **Precios que suben.** Cada vez que duplicas, duplicar se encarece en la mitad de su precio inicial (12, 18, 24...), y lo mismo pasa al romper (20, 30, 40...). Cada herramienta lleva su cuenta, y las dos vuelven al precio inicial en la partida siguiente. Deshacer también deshace la subida. El botón de cada una muestra lo que cuesta el próximo uso.
 - **Colecciones de azulejos.** La andaluza se desbloquea con el 512, la portuguesa con el 1024 y la modernista con el 2048. La hidráulica (80 monedas), la mudéjar (120), la otomana (160) y la japonesa (200) se compran.
 - **Logros.** Hay 18, en el botón de la copa: 12 para los dos modos y 6 para el avanzado. Se guardan en el dispositivo, no se pierden al deshacer y no dan monedas.
 
