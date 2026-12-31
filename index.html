@@ -163,7 +163,8 @@ dialog h2{margin:0;font:400 30px/1.05 Caprasimo,Georgia,serif}
 const $=i=>document.getElementById(i),KEY='azulejos2048',nf=new Intl.NumberFormat('es-ES');
 /* Versión y novedades: al subir VERSION, la lista se muestra una vez a quien ya jugaba. La app de Android toma de aquí su versionName. */
 const VERSION='1.2.2';
-const NOVEDADES=[['Duplicar, a un solo precio','Cuesta lo mismo sea cual sea el azulejo. Empieza en 12 monedas y sube cada vez que lo usas en la partida.'],
+const NOVEDADES=[['Cadenas','Une dos azulejos y, en la jugada siguiente, une el que ha salido con otro igual. La cadena sube a ×2, ×3, ×4... y estalla cada vez con más fuerza. En avanzado, da monedas desde ×4.'],
+  ['Duplicar, a un solo precio','Cuesta lo mismo sea cual sea el azulejo. Empieza en 12 monedas y sube cada vez que lo usas en la partida.'],
   ['El precio, en el botón','Duplicar y el martillo muestran siempre lo que cuesta usarlos.']];
 const META={3:512,4:2048,5:8192};                  // objetivo de cada tablero
 const meta=()=>avanzado||n>3?META[n]:256;           // sin huecos, el 3×3 no da para mucho más
