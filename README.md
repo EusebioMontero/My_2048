@@ -14,6 +14,7 @@ Una versión del juego 2048 en la que cada número es un azulejo pintado distint
 - Al llegar al objetivo, en básico la partida termina y en avanzado puedes seguir.
 - **Monedas** (modo avanzado). Se ganan con hitos (llegar al 128 da 8, al 256 da 16, y así) y con combos (varias uniones en una jugada). Se empieza con 20.
 - **Explosiones.** En los dos modos, las uniones de un combo estallan una tras otra, de la menor a la mayor y cada vez con más fuerza. No detienen el juego.
+- **Cadenas.** Si el azulejo que sale de una unión se vuelve a unir en la jugada siguiente (2 y 2, luego 4 y 4, luego 8 y 8...), la cadena sube a ×2, ×3, ×4... y estalla cada vez con más fuerza. Se corta cuando una jugada no la continúa. En avanzado, el ×4 da 1 moneda, el ×5 da 2, el ×6 da 3... Usar una herramienta no la corta.
 - **Deshacer** cuesta 6 monedas y también revierte las monedas ganadas o gastadas en esa jugada. Recuperar la partida anterior tras pulsar «Nueva partida» es gratis.
 - **Huecos.** Bajo el tablero hay una fila de huecos. Llegar al 128, 256, 512... los pone a la venta por 30, 60, 120... monedas. Duran una partida.
 - **Duplicar** convierte un azulejo en el siguiente. Cuesta 12 monedas hasta el 16, 20 el 32 y el doble por cada nivel más, y no da puntos ni monedas.

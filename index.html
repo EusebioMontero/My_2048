@@ -149,7 +149,7 @@ dialog h2{margin:0;font:400 30px/1.05 Caprasimo,Georgia,serif}
 <dialog id="dlg" aria-labelledby="dt"><header><h2 id="dt">Colecciones</h2><button id="cerrar" class="dim">Cerrar</button></header><p id="saldo" class="precio"></p><div id="lista"></div></dialog>
 <dialog id="dg" class="txt" aria-labelledby="dgt"><header><h2 id="dgt">Logros</h2><button id="cerrarg" class="dim">Cerrar</button></header><p id="cuantos"></p><div id="llista"></div></dialog>
 <dialog id="dm" class="txt" aria-labelledby="dmt"><header><h2 id="dmt">Monedas</h2><button id="cerrarm" class="dim">Cerrar</button></header>
-<h3>Cómo se ganan</h3><ul id="ganas"></ul><h3>En qué se gastan</h3><ul id="gastas"></ul>
+<h3>Cómo se ganan</h3><ul id="ganas"></ul><p>Cadena: si el azulejo que acabas de unir se une otra vez en la jugada siguiente (2 y 2, luego 4 y 4, luego 8 y 8...), la cadena crece hasta que una jugada no la continúe. Con ×4 ganas 1 moneda; con ×5, 2; con ×6, 3...</p><h3>En qué se gastan</h3><ul id="gastas"></ul>
 <p>Las monedas sirven en todos los tableros y pasan de una partida a otra. Los huecos duran una partida.</p></dialog>
 <dialog id="da" class="txt" aria-labelledby="dat"><header><h2 id="dat">Ayuda</h2><button id="cerrara" class="dim">Cerrar</button></header>
 <div class="accesos"><a id="act" href="https://play.google.com/store/apps/details?id=io.github.eusebiomontero.azulejos2048" hidden>Buscar actualizaciones en Google Play</a><button id="inst2" hidden>Instalar el juego</button><button id="nov">Novedades de esta versión</button><a id="priv" href="https://eusebiomontero.github.io/My_2048/privacidad.html" target="_blank" rel="noopener">Privacidad</a></div>
@@ -176,6 +176,7 @@ const precioDoble=(v,st)=>subida(Math.max(12,v*5/8),st.d);   // duplicar un azul
 const precioRomper=st=>subida(ROMPER,st.r);      // 20, 30, 40...
 const premioHito=v=>v<ABRE?0:8*v/ABRE;              // 128: 8, 256: 16, 512: 32... una vez por partida
 const premioCombo=k=>k*(k-1)/2;                     // k uniones en una jugada: 2 dan 1, 3 dan 3, 4 dan 6...
+const premioCadena=k=>Math.max(0,k-3);               // eslabón k de una cadena: ×4 da 1, ×5 da 2... ×2 y ×3 no dan nada porque salen muy a menudo
 const {COLECCIONES,azulejo}=AZULEJOS;
 
 /* ---------- Estado ---------- */
@@ -183,6 +184,7 @@ const {COLECCIONES,azulejo}=AZULEJOS;
 //   x:huecos abiertos, m:monedas ganadas (o gastadas, si es negativo) en la última jugada, id:partida,
 //   d y r:veces que se ha duplicado y roto en la partida}
 // Ficha: {id,v,p}, con p = fila*n + columna. La fila n es la de las casillas extra.
+// Las que salieron de una unión en la última jugada llevan k, el eslabón de su cadena: unirlas en la siguiente da k+1.
 // Cada modo tiene sus propias partidas y récords. El básico es el 2048 clásico: sin monedas, huecos, duplicar ni romper, y deshacer es gratis.
 let avanzado=true,n=4,juegos={},basicos={},col='clasica',top_=4,visto=0,uid=1,mon=INICIO,compradas=[],vista=VERSION,g;   // vista: última versión cuyas novedades se han visto
 const libres=()=>COLECCIONES.filter(c=>top_>=c.pide).length;   // desbloqueadas jugando; las de pago no cuentan
@@ -204,11 +206,11 @@ const at=(ts,p)=>ts.find(t=>t.p===p);
 const spawn=({t:ts,x})=>{const free=casillas(x).filter(p=>!at(ts,p));const t={id:uid++,v:Math.random()<.9?2:4,p:free[Math.random()*free.length|0]};ts.push(t);return t.id};
 const slide=({t:ts,x},d)=>{
   const out=[],gone=[],made=[];let gain=0,moved=false;
-  for(const ps of lineas(x,d)){let k=0,last=null;
+  for(const ps of lineas(x,d)){let k=0,last=null,previo=0;
     for(const p of ps){const t=at(ts,p);if(!t)continue;
       if(last&&last.v===t.v){                       // cada ficha se une una sola vez por jugada
-        const m={id:uid++,v:t.v*2,p:last.p};out[out.length-1]=m;gone.push({...last},{...t,p:last.p});made.push(m.id);gain+=m.v;last=null;moved=true
-      }else{last={...t,p:ps[k++]};if(last.p!==t.p)moved=true;out.push(last)}}}
+        const m={id:uid++,v:t.v*2,p:last.p,k:1+Math.max(previo,t.k|0)};out[out.length-1]=m;gone.push({...last},{...t,p:last.p});made.push(m.id);gain+=m.v;last=null;moved=true
+      }else{last={id:t.id,v:t.v,p:ps[k++]};previo=t.k|0;if(last.p!==t.p)moved=true;out.push(last)}}}
   return{out,gone,made,gain,moved}};
 const stuck=st=>st.t.length===casillas(st.x).length&&![0,1,2,3].some(d=>slide(st,d).moved);
 
@@ -270,23 +272,27 @@ let aviso;const say=(m,ms=3500)=>{clearTimeout(aviso);$('msg').textContent=m;if(
 
 /* ---------- Explosiones de los combos ---------- */
 // Dos o más uniones en una jugada estallan una tras otra, de la menor a la mayor, y cada una con más fuerza que la anterior.
+// Una unión que continúa la cadena de la jugada anterior también estalla, con la fuerza de su eslabón.
 // No detienen el juego: si se mueve antes de que acaben, las que faltan estallan a la vez.
 const PAUSA=170,lienzo=$('chispas'),cx=lienzo.getContext('2d'),calma=matchMedia('(prefers-reduced-motion:reduce)');
 let estallidos=[],cuadro=0;
 const apaga=()=>{cancelAnimationFrame(cuadro);cuadro=0;estallidos=[];lienzo.hidden=true};
 const adelanta=()=>{const ya=performance.now();for(const e of estallidos)e.t0=Math.min(e.t0,ya)};
+const eslabon=ts=>Math.max(0,...ts.map(t=>t.k));     // el más largo de la jugada
+const rotulos=ts=>[ts.length>1&&`Combo ×${ts.length}`,eslabon(ts)>1&&`Cadena ×${eslabon(ts)}`].filter(Boolean);
 const explota=ts=>{
-  if(ts.length<2)return;
+  const final=rotulos(ts);if(!final.length)return;
+  for(const e of estallidos)e.textos=[];            // el rótulo nuevo sustituye a los de la jugada anterior
   const G=grid.clientWidth,hueco=G*.016,lado=(G-hueco*(n+1))/n,b=$('board'),M=Math.round(lado*.8),W=b.clientWidth+2*M,H=b.clientHeight+2*M,d=Math.min(devicePixelRatio||1,2);
   if(lienzo.width!==Math.round(W*d)||lienzo.height!==Math.round(H*d)){lienzo.width=Math.round(W*d);lienzo.height=Math.round(H*d)}
   lienzo.style.cssText=`left:${-M}px;top:${-M}px;width:${W}px;height:${H}px`;
   const ya=performance.now()+120,quieta=calma.matches;
-  [...ts].sort((a,b)=>a.v-b.v).forEach((t,i)=>{
-    const ultima=i===ts.length-1;if(quieta&&!ultima)return;   // con movimiento reducido, solo el rótulo final
+  [...ts].sort((a,b)=>a.v-b.v).forEach((t,orden)=>{
+    const ultima=orden===ts.length-1,i=Math.max(orden,t.k-1);if(quieta&&!ultima)return;   // con movimiento reducido, solo el rótulo final
     const f=Math.min(1+.32*i,2.6),{bg,ink}=COLECCIONES.find(c=>c.id===col).dibuja(Math.log2(t.v)-1),tonos=[bg,'#ffc928',ink,'#fff'];
     const x=M+grid.offsetLeft+hueco+(t.p%n)*(lado+hueco)+lado/2,y=M+grid.offsetTop+hueco+Math.floor(t.p/n)*(lado+hueco)+lado/2;
     const cuantos=quieta?0:Math.min(10+6*i,40);
-    estallidos.push({id:t.id,i,f,x,y,lado,W,H,d,quieta,t0:ya+(quieta?0:i*PAUSA),vida:ultima?1000:560+40*i,texto:ultima?`Combo ×${ts.length}`:i?`×${i+1}`:'',
+    estallidos.push({id:t.id,i,f,x,y,lado,W,H,d,quieta,t0:ya+(quieta?0:orden*PAUSA),vida:ultima?1000:560+40*i,final:ultima,textos:ultima?final:orden?[`×${orden+1}`]:[],
       trozos:[...Array(cuantos).keys()].map(k=>({a:(k+Math.random()*.8)/cuantos*2*Math.PI,l:lado*f*(.65+Math.random()*.55),s:lado*(.09+Math.random()*.1)*Math.sqrt(f),g:(Math.random()-.5)*9,c:tonos[k%4]}))})});
   lienzo.hidden=false;if(!cuadro)cuadro=requestAnimationFrame(pinta)};
 const golpe=e=>{if(e.quieta)return;                  // el azulejo salta y, desde la tercera unión, tiembla el tablero
@@ -305,11 +311,12 @@ const pinta=()=>{
       cx.globalAlpha=Math.min(1,2.2*(1-q));cx.lineWidth=1.5;cx.strokeStyle='#12296e';
       for(const t of e.trozos){const s=t.s*(1-q*.5),l=e.lado*.3+t.l*sale;cx.save();cx.translate(e.x+Math.cos(t.a)*l,e.y+Math.sin(t.a)*l+e.lado*.5*q*q);cx.rotate(t.a+t.g*q);
         cx.fillStyle=t.c;cx.fillRect(-s/2,-s/2,s,s);cx.strokeRect(-s/2,-s/2,s,s);cx.restore()}}}
-  for(const e of estallidos){const a=ya-e.t0;if(a<0||!e.texto)continue;      // los rótulos, encima de todo
-    const q=a/e.vida,cuerpo=Math.min(e.lado*(e.texto[0]==='C'?.4:.36)*Math.sqrt(e.f),e.W*.12),crece=e.quieta?1:Math.min(1,.5+a/160);
+  for(const e of estallidos){const a=ya-e.t0;if(a<0||!e.textos.length)continue;      // los rótulos, encima de todo
+    const q=a/e.vida,cuerpo=Math.min(e.lado*(e.final?.4:.36)*Math.sqrt(e.f),e.W*.12),crece=e.quieta?1:Math.min(1,.5+a/160);
     cx.setTransform(e.d,0,0,e.d,0,0);cx.font=`${cuerpo}px Caprasimo,Georgia,serif`;cx.textAlign='center';cx.textBaseline='middle';cx.lineJoin='round';
-    const medio=cx.measureText(e.texto).width/2+e.lado*.8+8,x=Math.max(medio,Math.min(e.W-medio,e.x)),y=e.y-e.lado*(.5+(e.quieta?0:.35*q));
-    cx.globalAlpha=Math.min(1,(1-q)*4);cx.translate(x,y);cx.scale(crece,crece);cx.lineWidth=cuerpo*.28;cx.strokeStyle='#12296e';cx.strokeText(e.texto,0,0);cx.fillStyle='#ffc928';cx.fillText(e.texto,0,0)}
+    const medio=Math.max(...e.textos.map(t=>cx.measureText(t).width))/2+e.lado*.8+8,x=Math.max(medio,Math.min(e.W-medio,e.x)),y=e.y-e.lado*(.5+(e.quieta?0:.35*q));
+    cx.globalAlpha=Math.min(1,(1-q)*4);cx.translate(x,y);cx.scale(crece,crece);cx.lineWidth=cuerpo*.28;cx.strokeStyle='#12296e';cx.fillStyle='#ffc928';
+    for(const pasa of['strokeText','fillText'])e.textos.forEach((t,j)=>cx[pasa](t,0,(j-e.textos.length+1)*cuerpo*1.05))}
   if(estallidos.length)cuadro=requestAnimationFrame(pinta);else apaga()};
 
 /* ---------- Acciones ---------- */
@@ -320,10 +327,10 @@ let burbuja;const gana=t=>{clearTimeout(burbuja);$('gana').textContent=t;burbuja
 const move=d=>{
   if(!$('end').hidden||quieto())return;
   const st=g.st,r=slide(st,d);if(eligiendo){eligiendo='';say('');if(!r.moved)return draw()}if(!r.moved)return;
-  const a=mayor(st.t),b=mayor(r.out),hito=avanzado&&b>a?premioHito(b):0,combo=avanzado?premioCombo(r.made.length):0,cols=libres();
+  const a=mayor(st.t),b=mayor(r.out),hito=avanzado&&b>a?premioHito(b):0,uniones=r.out.filter(t=>r.made.includes(t.id)),cadena=eslabon(uniones),combo=avanzado?premioCombo(uniones.length)+premioCadena(cadena):0,cols=libres();
   keep();g.st={...st,t:r.out,s:st.s+r.gain,m:hito+combo};mon+=hito+combo;g.best=Math.max(g.best,g.st.s);
-  adelanta();draw(r.gone,r.made,[spawn(g.st)]);explota(r.out.filter(t=>r.made.includes(t.id)));
-  if(combo)gana(`Combo ×${r.made.length}: +${combo}`);
+  adelanta();draw(r.gone,r.made,[spawn(g.st)]);explota(uniones);
+  if(combo)gana(`${rotulos(uniones).join(' y ').replace(' y C',' y c')}: +${combo}`);
   const nueva=libres()>cols?` Nueva colección: ${COLECCIONES[libres()-1].nombre}.`:'';
   if(hito)say(`¡${b}! +${hito} monedas.${alcanzados(r.out)>alcanzados(st.t)?' Hay un hueco a la venta.':''}${nueva}`,6000);else if(nueva)say(nueva,6000)};
 const undo=()=>{const c=costeUndo();if(!g.hist.length||c>mon||quieto())return;
@@ -419,8 +426,9 @@ $('ayuda').onclick=()=>{
   $('guia').innerHTML=[['Cómo se juega',`Desliza el dedo, o usa las flechas, para mover todos los azulejos a la vez. Dos iguales que chocan se unen y suman: 2 y 2 hacen 4. En este tablero, el objetivo es el ${meta()}. La partida acaba cuando no queda ningún movimiento.`],
     ['Un consejo','Guarda el azulejo mayor en una esquina y ve uniendo los demás hacia él.'],
     ['Logros',`Hay ${TODOS.length}, en el botón de la copa. Valen para todos los tableros y no se pierden al deshacer.`],
+    ['Cadenas','Une dos azulejos y, en la jugada siguiente, une el que ha salido con otro igual: 2 y 2, luego 4 y 4, luego 8 y 8... La cadena sube a ×2, ×3, ×4... y se corta en cuanto una jugada no la continúa.'],
     ['Básico y avanzado','El básico es el 2048 de siempre, con deshacer gratis. El avanzado añade monedas, huecos, duplicar y romper. Se cambia con el interruptor de arriba.'],
-    ['Monedas','Se ganan en el avanzado, al llegar al 128, 256, 512... y con los combos: unir varios azulejos en una jugada, que estallan uno tras otro. Toca tus monedas para ver los precios.'],
+    ['Monedas','Se ganan en el avanzado, al llegar al 128, 256, 512... y con los combos: unir varios azulejos en una jugada, que estallan uno tras otro, o encadenar uniones en jugadas seguidas. Toca tus monedas para ver los precios.'],
     ['Huecos','Son casillas extra bajo el tablero, a la venta desde el 128. Duran una partida.'],
     ['Duplicar y romper',`«Duplicar» convierte el azulejo que elijas en el siguiente. El martillo rompe uno y deja libre su casilla; el mayor no se puede romper. Cada vez que usas una de las dos herramientas, su precio sube; en la partida siguiente vuelve al inicial.`],
     ['Azulejos','Unas colecciones se desbloquean al llegar al 512, 1024 y 2048. Las demás se compran con monedas.']].map(([t,p])=>`<h3>${t}</h3><p>${p}</p>`).join('');
