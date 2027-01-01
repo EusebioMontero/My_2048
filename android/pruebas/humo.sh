@@ -56,7 +56,12 @@ for vez in 1 2 3 4 5 6; do
   pulsa Ayuda; busca "Buscar actualizaciones en Google Play" > /dev/null; foto 3b-ayuda
   pulsa Privacidad; busca "Privacidad · 2048 en azulejos" > /dev/null; sleep 3; viva
   foto "3c-privacidad-$vez"; adb exec-out screencap > "$CRUDAS/$vez.raw"
-  texto=no; if grep -q "Política de privacidad" <(adb shell cat /sdcard/v.xml); then texto=si; leidas=$((leidas + 1)); fi
+  texto=no
+  for i in 1 2 3 4; do                  # desplazar la página obliga a WebView a rehacer el árbol vacío
+    if grep -q "Política de privacidad" <(adb shell cat /sdcard/v.xml); then texto=si; leidas=$((leidas + 1)); break; fi
+    if [ $((i % 2)) = 1 ]; then adb shell input swipe 540 1500 540 1300 200; else adb shell input swipe 540 1300 540 1500 200; fi
+    sleep 1; adb shell uiautomator dump /sdcard/v.xml > /tmp/volcado.txt 2>&1 || true
+  done
   echo "Privacidad, vez $vez: texto=$texto"
   adb shell input keyevent BACK; sleep 3; viva; busca "2048 en azulejos" > /dev/null
 done
