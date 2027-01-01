@@ -4,8 +4,8 @@ compatibility_date = "2026-12-01"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "juego-2048"
-database_id = "PENDIENTE"
+database_name = "2048_db"
+database_id = "55af4686-1c78-4207-82c0-418b30d859ed"
 
 # Frena a quien intente registrar nombres en masa: 10 cambios por minuto y dirección.
 [[ratelimits]]
