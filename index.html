@@ -39,7 +39,6 @@ button:disabled{opacity:.5;cursor:default}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .dim{background:var(--deep);color:#fff}
 #new{white-space:nowrap}
-#undo{flex:none;padding:0 10px;display:flex;align-items:center;gap:5px}
 #sizes{display:flex;margin-left:auto;background:var(--deep);border-radius:6px}
 #sizes button{width:44px;padding:0;background:none;color:#fff}
 #sizes button[aria-pressed=true]{background:#fff;color:var(--night)}
@@ -82,8 +81,10 @@ svg text{font-family:Caprasimo,Georgia,serif;text-anchor:middle}
 #more #logros{width:46px;padding:0;display:grid;place-content:center}#logros svg{width:25px;height:25px}
 #more button{padding:0 14px}
 #undo,#mon,.basico #ayuda{margin-left:auto}
-#acts #romper{flex:none;width:46px;padding:0;display:grid;place-content:center}
-#romper svg{width:26px;height:26px}
+/* Las tres herramientas llevan su coste debajo, para que quepan en la fila */
+#undo,#dup,#romper{flex:none;display:grid;place-content:center;justify-items:center;gap:3px}
+#undo,#romper{min-width:46px;padding:0 6px;gap:1px}
+#undo>svg,#romper>svg{width:22px;height:22px}#acts .precio,#coste{font-size:14px}#coste:empty{display:none}
 #more #ayuda{width:46px;padding:0;border-radius:50%;font:400 24px/1 Caprasimo,Georgia,serif}
 #dup[aria-pressed=true],#romper[aria-pressed=true]{background:var(--sun);color:var(--night)}
 #more #mon{position:relative;padding:0 10px;display:flex;align-items:center;gap:6px;font:400 18px/1 Caprasimo,Georgia,serif}
@@ -96,6 +97,13 @@ svg text{font-family:Caprasimo,Georgia,serif;text-anchor:middle}
 .txt li b{flex:none}
 .txt p{margin:14px 0 0}
 #guia p{margin:0}
+#fj label{display:block;margin:16px 0 6px;font-weight:700}
+#fj input{width:100%;min-height:46px;padding:0 12px;border:0;border-radius:6px;background:#fff;color:var(--night);font:700 18px/1 Figtree,system-ui,sans-serif;-webkit-user-select:text;user-select:text}
+#fj input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#fj small{display:block;margin-top:6px;font:500 15px/1.35 Figtree,system-ui,sans-serif}
+#fj div{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#fj #ja{min-height:1.4em;font-weight:700}
+#dj a{color:var(--sun)}
 .accesos{display:grid;gap:8px}
 .accesos button,.accesos a{display:flex;align-items:center;justify-content:center;min-height:46px;padding:6px 16px;border-radius:6px;background:var(--deep);color:#fff;font:700 16px/1.2 Figtree,system-ui,sans-serif;text-align:center;text-decoration:none}
 .accesos a:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -133,15 +141,15 @@ dialog h2{margin:0;font:400 30px/1.05 Caprasimo,Georgia,serif}
 @container (max-width:490px){#inst{display:none}}
 @container (min-aspect-ratio:13/10) and (max-height:620px){
 #in{--s:min((100cqh - 34px)/var(--alto),50cqw);grid-template-columns:minmax(0,300px) var(--s);grid-template-areas:"top board" "foot board";column-gap:28px;align-content:center}
-#top{grid-template-columns:1fr;align-self:end}dl{text-align:left}#foot{align-self:start}h1{font-size:40px}#new span,#inst{display:none}#more{gap:6px}#more button{padding:0 10px}}
+#top{grid-template-columns:1fr;align-self:end}dl{text-align:left}#foot{align-self:start}h1{font-size:40px}#new span,#inst{display:none}#acts{gap:6px}#dup{padding:0 12px}#more{gap:6px}#more button{padding:0 10px}}
 @media(prefers-reduced-motion:reduce){.t,#modo i::after{transition:none}.new svg,.pop svg,.roto svg,#logro div{animation:none}}
 </style></head><body>
 <div id="app"><main id="in">
 <header id="top"><h1>2048</h1><dl><div><dt>Puntos</dt><dd id="score">0</dd></div><div><dt>Récord</dt><dd id="best">0</dd></div></dl>
 <div id="opc"><button id="modo" role="switch" aria-checked="true"><i></i>Avanzado</button><div id="sizes" role="group" aria-label="Tamaño del tablero"></div></div>
 <div id="acts"><button id="new" aria-label="Nueva partida">Nueva<span> partida</span></button>
-<button id="undo" class="dim" aria-label="Deshacer" title="Deshacer"><svg viewBox="0 0 24 24" style="width:24px;height:24px" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4L3.5 8.5L8 13M4 8.5H14a6 6 0 0 1 0 12H9"/></svg><span id="coste"></span></button>
-<button id="dup" class="dim" aria-label="Duplicar un azulejo" aria-pressed="false">Duplicar</button><button id="romper" class="dim" aria-label="Romper un azulejo" title="Romper un azulejo" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g transform="rotate(45 12 12)"><path d="M4.500 3.500H15.500L20 7.500V9H4.500Z"/><path d="M10 10.500H14V22a1.500 1.500 0 0 1-1.500 1.500H11.500A1.500 1.500 0 0 1 10 22Z"/></g></svg></button></div></header>
+<button id="undo" class="dim" aria-label="Deshacer" title="Deshacer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4L3.5 8.5L8 13M4 8.5H14a6 6 0 0 1 0 12H9"/></svg><span id="coste"></span></button>
+<button id="dup" class="dim" aria-label="Duplicar un azulejo" aria-pressed="false">Duplicar<span class="precio"></span></button><button id="romper" class="dim" aria-label="Romper un azulejo" title="Romper un azulejo" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g transform="rotate(45 12 12)"><path d="M4.500 3.500H15.500L20 7.500V9H4.500Z"/><path d="M10 10.500H14V22a1.500 1.500 0 0 1-1.500 1.500H11.500A1.500 1.500 0 0 1 10 22Z"/></g></svg><span class="precio"></span></button></div></header>
 <section id="board"><div id="grid"></div><canvas id="chispas" aria-hidden="true" hidden></canvas>
 <div id="end" role="dialog" aria-labelledby="et" hidden><h2 id="et"></h2><p id="ep"></p><div><button id="e1"></button><button id="e3">Abrir hueco</button><button id="e4">Duplicar</button><button id="e5">Romper</button><button id="e2">Nueva partida</button></div></div></section>
 <footer id="foot"><div id="frieze" role="img"></div><div id="more"><button id="cols" class="dim">Azulejos</button><button id="logros" class="dim" aria-label="Logros" title="Logros"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3H17V10a5 5 0 0 1-10 0Z"/><path d="M7 5H3.500V7a4 4 0 0 0 4 4M17 5H20.500V7a4 4 0 0 1-4 4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 14H13V18H16.500V21H7.500V18H11Z"/></svg></button><button id="inst" hidden>Instalar</button><button id="mon" class="dim"><svg class="mo" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#ffc928"/><path d="M10 3L12.500 7.500L17 10L12.500 12.500L10 17L7.500 12.500L3 10L7.500 7.500Z" fill="#b4600f"/></svg><span id="nm">0</span><span id="gana" aria-hidden="true"></span></button><button id="ayuda" class="dim" aria-label="Ayuda" title="Ayuda">?</button></div><p id="msg" role="status"></p></footer>
@@ -149,10 +157,14 @@ dialog h2{margin:0;font:400 30px/1.05 Caprasimo,Georgia,serif}
 <dialog id="dlg" aria-labelledby="dt"><header><h2 id="dt">Colecciones</h2><button id="cerrar" class="dim">Cerrar</button></header><p id="saldo" class="precio"></p><div id="lista"></div></dialog>
 <dialog id="dg" class="txt" aria-labelledby="dgt"><header><h2 id="dgt">Logros</h2><button id="cerrarg" class="dim">Cerrar</button></header><p id="cuantos"></p><div id="llista"></div></dialog>
 <dialog id="dm" class="txt" aria-labelledby="dmt"><header><h2 id="dmt">Monedas</h2><button id="cerrarm" class="dim">Cerrar</button></header>
-<h3>Cómo se ganan</h3><ul id="ganas"></ul><h3>En qué se gastan</h3><ul id="gastas"></ul>
+<h3>Cómo se ganan</h3><ul id="ganas"></ul><p>Cadena: si el azulejo que acabas de unir se une otra vez en la jugada siguiente (2 y 2, luego 4 y 4, luego 8 y 8...), la cadena crece hasta que una jugada no la continúe. Con ×4 ganas 1 moneda; con ×5, 2; con ×6, 3...</p><h3>En qué se gastan</h3><ul id="gastas"></ul>
 <p>Las monedas sirven en todos los tableros y pasan de una partida a otra. Los huecos duran una partida.</p></dialog>
+<dialog id="dj" class="txt" aria-labelledby="djt"><header><h2 id="djt">Tu nombre</h2><button id="cerrarj" class="dim">Cerrar</button></header>
+<form id="fj" novalidate><p id="jq"></p><label for="jn">Nombre de usuario</label><input id="jn" maxlength="15" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-describedby="jr ja"><small id="jr">De 3 a 15 letras o números. No uses tu nombre completo.</small><p id="ja" role="status"></p>
+<div><button id="jg">Guardar</button><button id="jb" type="button" class="dim">Borrar mi nombre</button></div></form>
+<p>El nombre se guarda en el servidor del juego. Tus partidas siguen solo en este dispositivo. <a id="jp" href="https://eusebiomontero.github.io/My_2048/privacidad.html" target="_blank" rel="noopener">Privacidad</a></p></dialog>
 <dialog id="da" class="txt" aria-labelledby="dat"><header><h2 id="dat">Ayuda</h2><button id="cerrara" class="dim">Cerrar</button></header>
-<div class="accesos"><a id="act" href="https://play.google.com/store/apps/details?id=io.github.eusebiomontero.azulejos2048" hidden>Buscar actualizaciones en Google Play</a><button id="inst2" hidden>Instalar el juego</button><button id="nov">Novedades de esta versión</button><a id="priv" href="https://eusebiomontero.github.io/My_2048/privacidad.html" target="_blank" rel="noopener">Privacidad</a></div>
+<div class="accesos"><button id="jug" hidden></button><a id="act" href="https://play.google.com/store/apps/details?id=io.github.eusebiomontero.azulejos2048" hidden>Buscar actualizaciones en Google Play</a><button id="inst2" hidden>Instalar el juego</button><button id="nov">Novedades de esta versión</button><a id="priv" href="https://eusebiomontero.github.io/My_2048/privacidad.html" target="_blank" rel="noopener">Privacidad</a></div>
 <div id="guia"></div><p id="ver"></p></dialog>
 <dialog id="dn" class="txt" aria-labelledby="dnt"><header><h2 id="dnt">Novedades</h2><b id="dnv"></b></header>
 <ul id="dnl"></ul><button id="jugar">Jugar</button></dialog>
@@ -161,21 +173,23 @@ dialog h2{margin:0;font:400 30px/1.05 Caprasimo,Georgia,serif}
 {
 const $=i=>document.getElementById(i),KEY='azulejos2048',nf=new Intl.NumberFormat('es-ES');
 /* Versión y novedades: al subir VERSION, la lista se muestra una vez a quien ya jugaba. La app de Android toma de aquí su versionName. */
-const VERSION='1.2.1';
-const NOVEDADES=[['Combos con explosiones','Si unes varias parejas en una jugada, estallan una tras otra, cada vez con más fuerza.'],
-  ['Logros','Hay 18 por conseguir. Míralos en el botón de la copa; los que ya cumplías están apuntados.'],
-  ['Precios que suben','Cada vez que duplicas o rompes un azulejo, volver a hacerlo cuesta más. En la partida siguiente se empieza otra vez por el precio inicial.']];
+const VERSION='1.2.2';
+const NOVEDADES=[['Cadenas','Une dos azulejos y, en la jugada siguiente, une el que ha salido con otro igual. La cadena sube a ×2, ×3, ×4... y estalla cada vez con más fuerza. En avanzado, da monedas desde ×4.'],
+  ['Duplicar, a un solo precio','Cuesta lo mismo sea cual sea el azulejo. Empieza en 12 monedas y sube cada vez que lo usas en la partida.'],
+  ['El precio, en el botón','Duplicar y el martillo muestran siempre lo que cuesta usarlos.']];
+const SERVIDOR='';                                 // dirección del servidor de nombres (carpeta servidor/), sin barra final. Vacía: el juego no ofrece poner nombre
 const META={3:512,4:2048,5:8192};                  // objetivo de cada tablero
 const meta=()=>avanzado||n>3?META[n]:256;           // sin huecos, el 3×3 no da para mucho más
 const ABRE=128;                                    // pone a la venta el primer hueco; cada vez que se dobla, otro
 /* Economía */
-const DESHACER=6,ROMPER=20,INICIO=20;
+const DESHACER=6,DUPLICAR=12,ROMPER=20,INICIO=20;
 const precio=k=>30*2**k;                            // hueco k: 30, 60, 120...
 const subida=(base,usos)=>base*(1+usos/2);          // cada uso en la partida encarece el siguiente en la mitad del precio inicial
-const precioDoble=(v,st)=>subida(Math.max(12,v*5/8),st.d);   // duplicar un azulejo; siempre cuesta más que las monedas que ayuda a ganar
-const precioRomper=st=>subida(ROMPER,st.r);      // 20, 30, 40...
+const precioDoble=st=>subida(DUPLICAR,st.d);        // 12, 18, 24... sea cual sea el azulejo
+const precioRomper=st=>subida(ROMPER,st.r);         // 20, 30, 40...
 const premioHito=v=>v<ABRE?0:8*v/ABRE;              // 128: 8, 256: 16, 512: 32... una vez por partida
 const premioCombo=k=>k*(k-1)/2;                     // k uniones en una jugada: 2 dan 1, 3 dan 3, 4 dan 6...
+const premioCadena=k=>Math.max(0,k-3);               // eslabón k de una cadena: ×4 da 1, ×5 da 2... ×2 y ×3 no dan nada porque salen muy a menudo
 const {COLECCIONES,azulejo}=AZULEJOS;
 
 /* ---------- Estado ---------- */
@@ -183,6 +197,7 @@ const {COLECCIONES,azulejo}=AZULEJOS;
 //   x:huecos abiertos, m:monedas ganadas (o gastadas, si es negativo) en la última jugada, id:partida,
 //   d y r:veces que se ha duplicado y roto en la partida}
 // Ficha: {id,v,p}, con p = fila*n + columna. La fila n es la de las casillas extra.
+// Las que salieron de una unión en la última jugada llevan k, el eslabón de su cadena: unirlas en la siguiente da k+1.
 // Cada modo tiene sus propias partidas y récords. El básico es el 2048 clásico: sin monedas, huecos, duplicar ni romper, y deshacer es gratis.
 let avanzado=true,n=4,juegos={},basicos={},col='clasica',top_=4,visto=0,uid=1,mon=INICIO,compradas=[],vista=VERSION,g;   // vista: última versión cuyas novedades se han visto
 const libres=()=>COLECCIONES.filter(c=>top_>=c.pide).length;   // desbloqueadas jugando; las de pago no cuentan
@@ -204,11 +219,11 @@ const at=(ts,p)=>ts.find(t=>t.p===p);
 const spawn=({t:ts,x})=>{const free=casillas(x).filter(p=>!at(ts,p));const t={id:uid++,v:Math.random()<.9?2:4,p:free[Math.random()*free.length|0]};ts.push(t);return t.id};
 const slide=({t:ts,x},d)=>{
   const out=[],gone=[],made=[];let gain=0,moved=false;
-  for(const ps of lineas(x,d)){let k=0,last=null;
+  for(const ps of lineas(x,d)){let k=0,last=null,previo=0;
     for(const p of ps){const t=at(ts,p);if(!t)continue;
       if(last&&last.v===t.v){                       // cada ficha se une una sola vez por jugada
-        const m={id:uid++,v:t.v*2,p:last.p};out[out.length-1]=m;gone.push({...last},{...t,p:last.p});made.push(m.id);gain+=m.v;last=null;moved=true
-      }else{last={...t,p:ps[k++]};if(last.p!==t.p)moved=true;out.push(last)}}}
+        const m={id:uid++,v:t.v*2,p:last.p,k:1+Math.max(previo,t.k|0)};out[out.length-1]=m;gone.push({...last},{...t,p:last.p});made.push(m.id);gain+=m.v;last=null;moved=true
+      }else{last={id:t.id,v:t.v,p:ps[k++]};previo=t.k|0;if(last.p!==t.p)moved=true;out.push(last)}}}
   return{out,gone,made,gain,moved}};
 const stuck=st=>st.t.length===casillas(st.x).length&&![0,1,2,3].some(d=>slide(st,d).moved);
 
@@ -249,8 +264,11 @@ const draw=(gone=[],made=[],fresh=[])=>{
   timer=setTimeout(sweep,130);
   $('score').textContent=nf.format(st.s);$('best').textContent=nf.format(g.best);$('nm').textContent=nf.format(mon);$('mon').setAttribute('aria-label',`${mon} monedas. Ver cómo se ganan`);
   const cu=costeUndo(),sinUndo=!g.hist.length||cu>mon;$('undo').disabled=sinUndo;$('coste').textContent=cu<0?'+'+-cu:cu||'';$('undo').setAttribute('aria-label',cu<0?`Deshacer y recuperar ${-cu} monedas`:cu?`Deshacer por ${cu} monedas`:'Deshacer');
-  const sinDoble=!avanzado||!st.t.some(t=>precioDoble(t.v,st)<=mon);$('dup').disabled=sinDoble;$('dup').setAttribute('aria-pressed',eligiendo==='duplicar');
-  const sinRomper=!avanzado||mon<precioRomper(st)||!st.t.some(t=>rompible(st,t));$('romper').disabled=sinRomper;$('romper').setAttribute('aria-pressed',eligiendo==='romper');
+  const pd=precioDoble(st),pr=precioRomper(st);
+  for(const[i,p,q]of[['dup',pd,'Duplicar'],['romper',pr,'Romper']]){$(i).querySelector('.precio').innerHTML=MONEDA+p;$(i).setAttribute('aria-label',`${q} un azulejo por ${p} monedas`)}
+  $('e4').textContent=`Duplicar (${pd})`;$('e5').textContent=`Romper (${pr})`;
+  const sinDoble=!avanzado||pd>mon;$('dup').disabled=sinDoble;$('dup').setAttribute('aria-pressed',eligiendo==='duplicar');
+  const sinRomper=!avanzado||pr>mon||!st.t.some(t=>rompible(st,t));$('romper').disabled=sinRomper;$('romper').setAttribute('aria-pressed',eligiendo==='romper');
   const max=Math.max(...st.t.map(t=>t.v)),over=stuck(st),win=!st.w&&max>=meta();
   top_=Math.max(top_,max);
   $('cols').classList.toggle('nuevo',libres()>Math.max(visto,1));
@@ -260,7 +278,7 @@ const draw=(gone=[],made=[],fresh=[])=>{
   $('end').hidden=eligiendo||!(over||win);$('e4').hidden=win||sinDoble;$('e5').hidden=win||sinRomper;$('e1').disabled=!win&&sinUndo;$('e1').hidden=win&&!avanzado;$('e3').hidden=win||!enVenta(st);$('e3').disabled=precio(st.x)>mon;$('e3').textContent=`Abrir hueco (${precio(st.x)})`;
   if(win){$('et').textContent=`¡Has llegado a ${meta()}!`;$('ep').textContent=avanzado?`Es el objetivo del tablero de ${n}×${n}, pero la partida sigue. Ahora, a por el ${meta()*2}.`:`Partida completada con ${nf.format(st.s)} puntos.`;$('e1').textContent='Seguir jugando'}
   else if(over){$('et').textContent='No quedan jugadas';$('ep').textContent=`${nf.format(st.s)} puntos, con el ${max} como mejor azulejo.${avanzado?` Tienes ${nf.format(mon)} monedas.`:''}`;$('e1').textContent=cu>0?`Deshacer (${cu})`:'Deshacer'}
-  if(eligiendo)for(const t of st.t){const rompe=eligiendo==='romper',p=rompe?precioRomper(st):precioDoble(t.v,st),fijo=rompe&&!rompible(st,t),b=document.createElement('button');
+  if(eligiendo)for(const t of st.t){const rompe=eligiendo==='romper',p=rompe?pr:pd,fijo=rompe&&!rompible(st,t),b=document.createElement('button');
     b.className='px';b.disabled=p>mon||fijo;b.innerHTML=fijo?'':`<span class="precio">${MONEDA}${p}</span>`;
     b.setAttribute('aria-label',fijo?`El ${t.v} es tu mayor azulejo y no se rompe`:`${rompe?'Romper':'Duplicar'} el ${t.v} por ${p} monedas`);toque(b,()=>rompe?romper(t):duplica(t));els.get(t.id).append(b)}
   mira(gone.length,made.length);save()};
@@ -270,23 +288,27 @@ let aviso;const say=(m,ms=3500)=>{clearTimeout(aviso);$('msg').textContent=m;if(
 
 /* ---------- Explosiones de los combos ---------- */
 // Dos o más uniones en una jugada estallan una tras otra, de la menor a la mayor, y cada una con más fuerza que la anterior.
+// Una unión que continúa la cadena de la jugada anterior también estalla, con la fuerza de su eslabón.
 // No detienen el juego: si se mueve antes de que acaben, las que faltan estallan a la vez.
 const PAUSA=170,lienzo=$('chispas'),cx=lienzo.getContext('2d'),calma=matchMedia('(prefers-reduced-motion:reduce)');
 let estallidos=[],cuadro=0;
 const apaga=()=>{cancelAnimationFrame(cuadro);cuadro=0;estallidos=[];lienzo.hidden=true};
 const adelanta=()=>{const ya=performance.now();for(const e of estallidos)e.t0=Math.min(e.t0,ya)};
+const eslabon=ts=>Math.max(0,...ts.map(t=>t.k));     // el más largo de la jugada
+const rotulos=ts=>[ts.length>1&&`Combo ×${ts.length}`,eslabon(ts)>1&&`Cadena ×${eslabon(ts)}`].filter(Boolean);
 const explota=ts=>{
-  if(ts.length<2)return;
+  const final=rotulos(ts);if(!final.length)return;
+  for(const e of estallidos)e.textos=[];            // el rótulo nuevo sustituye a los de la jugada anterior
   const G=grid.clientWidth,hueco=G*.016,lado=(G-hueco*(n+1))/n,b=$('board'),M=Math.round(lado*.8),W=b.clientWidth+2*M,H=b.clientHeight+2*M,d=Math.min(devicePixelRatio||1,2);
   if(lienzo.width!==Math.round(W*d)||lienzo.height!==Math.round(H*d)){lienzo.width=Math.round(W*d);lienzo.height=Math.round(H*d)}
   lienzo.style.cssText=`left:${-M}px;top:${-M}px;width:${W}px;height:${H}px`;
   const ya=performance.now()+120,quieta=calma.matches;
-  [...ts].sort((a,b)=>a.v-b.v).forEach((t,i)=>{
-    const ultima=i===ts.length-1;if(quieta&&!ultima)return;   // con movimiento reducido, solo el rótulo final
+  [...ts].sort((a,b)=>a.v-b.v).forEach((t,orden)=>{
+    const ultima=orden===ts.length-1,i=Math.max(orden,t.k-1);if(quieta&&!ultima)return;   // con movimiento reducido, solo el rótulo final
     const f=Math.min(1+.32*i,2.6),{bg,ink}=COLECCIONES.find(c=>c.id===col).dibuja(Math.log2(t.v)-1),tonos=[bg,'#ffc928',ink,'#fff'];
     const x=M+grid.offsetLeft+hueco+(t.p%n)*(lado+hueco)+lado/2,y=M+grid.offsetTop+hueco+Math.floor(t.p/n)*(lado+hueco)+lado/2;
     const cuantos=quieta?0:Math.min(10+6*i,40);
-    estallidos.push({id:t.id,i,f,x,y,lado,W,H,d,quieta,t0:ya+(quieta?0:i*PAUSA),vida:ultima?1000:560+40*i,texto:ultima?`Combo ×${ts.length}`:i?`×${i+1}`:'',
+    estallidos.push({id:t.id,i,f,x,y,lado,W,H,d,quieta,t0:ya+(quieta?0:orden*PAUSA),vida:ultima?1000:560+40*i,final:ultima,textos:ultima?final:orden?[`×${orden+1}`]:[],
       trozos:[...Array(cuantos).keys()].map(k=>({a:(k+Math.random()*.8)/cuantos*2*Math.PI,l:lado*f*(.65+Math.random()*.55),s:lado*(.09+Math.random()*.1)*Math.sqrt(f),g:(Math.random()-.5)*9,c:tonos[k%4]}))})});
   lienzo.hidden=false;if(!cuadro)cuadro=requestAnimationFrame(pinta)};
 const golpe=e=>{if(e.quieta)return;                  // el azulejo salta y, desde la tercera unión, tiembla el tablero
@@ -305,11 +327,12 @@ const pinta=()=>{
       cx.globalAlpha=Math.min(1,2.2*(1-q));cx.lineWidth=1.5;cx.strokeStyle='#12296e';
       for(const t of e.trozos){const s=t.s*(1-q*.5),l=e.lado*.3+t.l*sale;cx.save();cx.translate(e.x+Math.cos(t.a)*l,e.y+Math.sin(t.a)*l+e.lado*.5*q*q);cx.rotate(t.a+t.g*q);
         cx.fillStyle=t.c;cx.fillRect(-s/2,-s/2,s,s);cx.strokeRect(-s/2,-s/2,s,s);cx.restore()}}}
-  for(const e of estallidos){const a=ya-e.t0;if(a<0||!e.texto)continue;      // los rótulos, encima de todo
-    const q=a/e.vida,cuerpo=Math.min(e.lado*(e.texto[0]==='C'?.4:.36)*Math.sqrt(e.f),e.W*.12),crece=e.quieta?1:Math.min(1,.5+a/160);
+  for(const e of estallidos){const a=ya-e.t0;if(a<0||!e.textos.length)continue;      // los rótulos, encima de todo
+    const q=a/e.vida,cuerpo=Math.min(e.lado*(e.final?.4:.36)*Math.sqrt(e.f),e.W*.12),crece=e.quieta?1:Math.min(1,.5+a/160);
     cx.setTransform(e.d,0,0,e.d,0,0);cx.font=`${cuerpo}px Caprasimo,Georgia,serif`;cx.textAlign='center';cx.textBaseline='middle';cx.lineJoin='round';
-    const medio=cx.measureText(e.texto).width/2+e.lado*.8+8,x=Math.max(medio,Math.min(e.W-medio,e.x)),y=e.y-e.lado*(.5+(e.quieta?0:.35*q));
-    cx.globalAlpha=Math.min(1,(1-q)*4);cx.translate(x,y);cx.scale(crece,crece);cx.lineWidth=cuerpo*.28;cx.strokeStyle='#12296e';cx.strokeText(e.texto,0,0);cx.fillStyle='#ffc928';cx.fillText(e.texto,0,0)}
+    const medio=Math.max(...e.textos.map(t=>cx.measureText(t).width))/2+e.lado*.8+8,x=Math.max(medio,Math.min(e.W-medio,e.x)),y=e.y-e.lado*(.5+(e.quieta?0:.35*q));
+    cx.globalAlpha=Math.min(1,(1-q)*4);cx.translate(x,y);cx.scale(crece,crece);cx.lineWidth=cuerpo*.28;cx.strokeStyle='#12296e';cx.fillStyle='#ffc928';
+    for(const pasa of['strokeText','fillText'])e.textos.forEach((t,j)=>cx[pasa](t,0,(j-e.textos.length+1)*cuerpo*1.05))}
   if(estallidos.length)cuadro=requestAnimationFrame(pinta);else apaga()};
 
 /* ---------- Acciones ---------- */
@@ -320,20 +343,20 @@ let burbuja;const gana=t=>{clearTimeout(burbuja);$('gana').textContent=t;burbuja
 const move=d=>{
   if(!$('end').hidden||quieto())return;
   const st=g.st,r=slide(st,d);if(eligiendo){eligiendo='';say('');if(!r.moved)return draw()}if(!r.moved)return;
-  const a=mayor(st.t),b=mayor(r.out),hito=avanzado&&b>a?premioHito(b):0,combo=avanzado?premioCombo(r.made.length):0,cols=libres();
+  const a=mayor(st.t),b=mayor(r.out),hito=avanzado&&b>a?premioHito(b):0,uniones=r.out.filter(t=>r.made.includes(t.id)),cadena=eslabon(uniones),combo=avanzado?premioCombo(uniones.length)+premioCadena(cadena):0,cols=libres();
   keep();g.st={...st,t:r.out,s:st.s+r.gain,m:hito+combo};mon+=hito+combo;g.best=Math.max(g.best,g.st.s);
-  adelanta();draw(r.gone,r.made,[spawn(g.st)]);explota(r.out.filter(t=>r.made.includes(t.id)));
-  if(combo)gana(`Combo ×${r.made.length}: +${combo}`);
+  adelanta();draw(r.gone,r.made,[spawn(g.st)]);explota(uniones);
+  if(combo)gana(`${rotulos(uniones).join(' y ').replace(' y C',' y c')}: +${combo}`);
   const nueva=libres()>cols?` Nueva colección: ${COLECCIONES[libres()-1].nombre}.`:'';
   if(hito)say(`¡${b}! +${hito} monedas.${alcanzados(r.out)>alcanzados(st.t)?' Hay un hueco a la venta.':''}${nueva}`,6000);else if(nueva)say(nueva,6000)};
 const undo=()=>{const c=costeUndo();if(!g.hist.length||c>mon||quieto())return;
   eligiendo='';mon-=c;const u=g.hist.pop();g.st=u.id===g.st.id?{...u,u:1}:u;say('');gana('');draw()};
 const elige=q=>{eligiendo=eligiendo===q?'':q;say(eligiendo?`Toca el azulejo que quieres ${q}.`:'',8000);draw()};
 // Duplicar no da puntos ni monedas, pero el azulejo nuevo cuenta para huecos, colecciones y objetivo.
-const duplica=t=>{const st=g.st,p=precioDoble(t.v,st);if(arrastre||p>mon)return;
+const duplica=t=>{const st=g.st,p=precioDoble(st);if(arrastre||p>mon)return;
   const d={id:uid++,v:t.v*2,p:t.p},ts=st.t.map(o=>o.id===t.id?d:o),cols=libres();
   keep();mon-=p;eligiendo='';g.st={...st,t:ts,m:-p,d:st.d+1};draw([t],[d.id]);
-  say(['Duplicar sube de precio en esta partida.',alcanzados(ts)>alcanzados(st.t)&&'Hay un hueco a la venta.',libres()>cols&&`Nueva colección: ${COLECCIONES[libres()-1].nombre}.`].filter(Boolean).join(' '),6000)};
+  say([`Duplicar costará ahora ${precioDoble(g.st)} monedas.`,alcanzados(ts)>alcanzados(st.t)&&'Hay un hueco a la venta.',libres()>cols&&`Nueva colección: ${COLECCIONES[libres()-1].nombre}.`].filter(Boolean).join(' '),6000)};
 // Romper quita un azulejo. El mayor no se rompe, salvo que haya otro igual: rehacerlo volvería a dar su hito.
 const romper=t=>{const st=g.st,p=precioRomper(st);if(arrastre||p>mon||!rompible(st,t))return;
   keep();mon-=p;eligiendo='';g.st={...st,t:st.t.filter(o=>o.id!==t.id),m:-p,r:st.r+1};els.get(t.id)?.classList.add('roto');draw([t]);say(`El próximo azulejo que rompas costará ${precioRomper(g.st)} monedas.`)};
@@ -411,16 +434,18 @@ $('dlg').addEventListener('close',()=>confirma='');
 const filas=a=>a.map(([t,v])=>`<li><span>${t}</span><b>${v}</b></li>`).join('');
 $('mon').onclick=()=>{
   $('ganas').innerHTML=filas([[`Hito: llegar al ${ABRE} en la partida`,`+${premioHito(ABRE)}`],['Cada hito siguiente (256, 512, 1024...)','el doble'],...[2,3,4].map(k=>[`Combo: ${k} uniones en una jugada`,`+${premioCombo(k)}`])]);
-  $('gastas').innerHTML=filas([['Deshacer una jugada (también se deshacen las monedas ganadas o gastadas en ella)',DESHACER],['Abrir el primer hueco, a la venta desde el 128',precio(0)],['Cada hueco siguiente (con el 256, el 512...)','el doble'],['Duplicar un azulejo pequeño, hasta el 16',precioDoble(2,g.st)],['Duplicar el 32',precioDoble(32,g.st)],['Cada azulejo siguiente (64, 128, 256...)','el doble'],['Romper un azulejo con el martillo',precioRomper(g.st)],['Cada vez que duplicas o rompes, ese precio sube hasta la próxima partida','+ la mitad del inicial'],['Colecciones de azulejos',`${Math.min(...COLECCIONES.filter(c=>c.precio).map(c=>c.precio))} o más`]]);
+  $('gastas').innerHTML=filas([['Deshacer una jugada (también se deshacen las monedas ganadas o gastadas en ella)',DESHACER],['Abrir el primer hueco, a la venta desde el 128',precio(0)],['Cada hueco siguiente (con el 256, el 512...)','el doble'],['Duplicar un azulejo, sea cual sea',precioDoble(g.st)],['Romper un azulejo con el martillo',precioRomper(g.st)],['Cada vez que duplicas o rompes, ese precio sube hasta la próxima partida','+ la mitad del inicial'],['Colecciones de azulejos',`${Math.min(...COLECCIONES.filter(c=>c.precio).map(c=>c.precio))} o más`]]);
   $('dm').showModal()};
 
 /* ---------- Ayuda y novedades ---------- */
 $('ayuda').onclick=()=>{
+  const{nombre}=leeJ();$('jug').textContent=nombre?`Tu nombre: ${nombre}`:'Poner nombre de usuario';
   $('guia').innerHTML=[['Cómo se juega',`Desliza el dedo, o usa las flechas, para mover todos los azulejos a la vez. Dos iguales que chocan se unen y suman: 2 y 2 hacen 4. En este tablero, el objetivo es el ${meta()}. La partida acaba cuando no queda ningún movimiento.`],
     ['Un consejo','Guarda el azulejo mayor en una esquina y ve uniendo los demás hacia él.'],
     ['Logros',`Hay ${TODOS.length}, en el botón de la copa. Valen para todos los tableros y no se pierden al deshacer.`],
+    ['Cadenas','Une dos azulejos y, en la jugada siguiente, une el que ha salido con otro igual: 2 y 2, luego 4 y 4, luego 8 y 8... La cadena sube a ×2, ×3, ×4... y se corta en cuanto una jugada no la continúa.'],
     ['Básico y avanzado','El básico es el 2048 de siempre, con deshacer gratis. El avanzado añade monedas, huecos, duplicar y romper. Se cambia con el interruptor de arriba.'],
-    ['Monedas','Se ganan en el avanzado, al llegar al 128, 256, 512... y con los combos: unir varios azulejos en una jugada, que estallan uno tras otro. Toca tus monedas para ver los precios.'],
+    ['Monedas','Se ganan en el avanzado, al llegar al 128, 256, 512... y con los combos: unir varios azulejos en una jugada, que estallan uno tras otro, o encadenar uniones en jugadas seguidas. Toca tus monedas para ver los precios.'],
     ['Huecos','Son casillas extra bajo el tablero, a la venta desde el 128. Duran una partida.'],
     ['Duplicar y romper',`«Duplicar» convierte el azulejo que elijas en el siguiente. El martillo rompe uno y deja libre su casilla; el mayor no se puede romper. Cada vez que usas una de las dos herramientas, su precio sube; en la partida siguiente vuelve al inicial.`],
     ['Azulejos','Unas colecciones se desbloquean al llegar al 512, 1024 y 2048. Las demás se compran con monedas.']].map(([t,p])=>`<h3>${t}</h3><p>${p}</p>`).join('');
@@ -430,7 +455,38 @@ const novedades=()=>{
   $('dn').showModal();$('dn').scrollTop=0};
 $('nov').onclick=()=>{$('da').close();novedades()};
 $('dn').addEventListener('close',()=>{vista=VERSION;save()});
-for(const[d,c]of[['dlg','cerrar'],['dg','cerrarg'],['dm','cerrarm'],['da','cerrara'],['dn','jugar']]){$(c).onclick=()=>$(d).close();$(d).onclick=e=>{if(e.target===$(d))$(d).close()}}
+for(const[d,c]of[['dlg','cerrar'],['dg','cerrarg'],['dm','cerrarm'],['da','cerrara'],['dj','cerrarj'],['dn','jugar']]){$(c).onclick=()=>$(d).close();$(d).onclick=e=>{if(e.target===$(d))$(d).close()}}
+
+/* ---------- Nombre de usuario ---------- */
+// Es opcional y es lo único que sale del dispositivo. Va en su propia clave para no mezclarse con las partidas.
+// La clave del jugador se inventa aquí y se guarda antes de enviarla: si se corta la conexión, repetir el envío no pierde el nombre.
+const KEYJ=KEY+'-jugador';
+const leeJ=()=>{try{const j=JSON.parse(localStorage.getItem(KEYJ));return /^[0-9a-f]{64}$/.test(j?.clave)?j:{}}catch{return{}}};
+const avisoJ=t=>$('ja').textContent=t;
+let borraJ=false,ocupadoJ=false;                    // borrar pide un segundo toque; no se envían dos peticiones a la vez
+const pintaJ=()=>{const{nombre}=leeJ();borraJ=false;
+  $('jq').textContent=nombre?`Juegas como ${nombre}.`:'Elige un nombre único. Es opcional: puedes jugar sin él.';
+  $('jg').textContent=nombre?'Cambiar':'Guardar';$('jb').hidden=!nombre;$('jb').textContent='Borrar mi nombre'};
+const pideJ=async(method,clave,cuerpo)=>{
+  if(ocupadoJ)return;ocupadoJ=true;$('jg').disabled=$('jb').disabled=true;avisoJ('Un momento...');
+  try{const r=await fetch(SERVIDOR+'/jugador',{method,headers:{Authorization:'Bearer '+clave,'Content-Type':'application/json'},body:cuerpo&&JSON.stringify(cuerpo),signal:AbortSignal.timeout?.(12000)});
+    const d=await r.json();if(r.ok)return d;
+    avisoJ({nombre:'Ese nombre no vale. Usa de 3 a 15 letras o números; puedes separarlos con un espacio o un guion.',ocupado:'Ese nombre ya está cogido. Prueba con otro.',espera:'Demasiados intentos seguidos. Espera un minuto.'}[d.error]||'El servidor no responde bien. Inténtalo más tarde.')
+  }catch{avisoJ('No se ha podido conectar. Comprueba tu conexión e inténtalo otra vez.')}
+  finally{ocupadoJ=false;$('jg').disabled=$('jb').disabled=false}};
+$('jug').onclick=()=>{$('da').close();$('jn').value=leeJ().nombre||'';avisoJ('');pintaJ();$('dj').showModal();$('dj').scrollTop=0};
+$('fj').onsubmit=async e=>{e.preventDefault();
+  const nombre=$('jn').value.trim(),j=leeJ();
+  if(nombre.length<3)return avisoJ('El nombre necesita al menos 3 letras o números.');
+  if(nombre===j.nombre)return avisoJ('Ya tienes ese nombre.');
+  const clave=j.clave||[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  try{localStorage.setItem(KEYJ,JSON.stringify({...j,clave}))}catch{return avisoJ('Este navegador no deja guardar datos, así que no se puede poner nombre.')}
+  const d=await pideJ('PUT',clave,{nombre});if(!d)return pintaJ();
+  localStorage.setItem(KEYJ,JSON.stringify({clave,nombre:d.nombre}));$('jn').value=d.nombre;pintaJ();avisoJ('Nombre guardado.')};
+$('jb').onclick=async()=>{
+  if(!borraJ){borraJ=true;$('jb').textContent='Toca otra vez para borrarlo';return avisoJ('Se borrará del servidor y otra persona podrá usarlo. Tus partidas no cambian.')}
+  const d=await pideJ('DELETE',leeJ().clave);if(!d)return pintaJ();
+  localStorage.removeItem(KEYJ);$('jn').value='';pintaJ();avisoJ('Nombre borrado.')};
 
 /* ---------- Teclado y gestos ---------- */
 const KEYS={ArrowLeft:0,ArrowUp:1,ArrowRight:2,ArrowDown:3,a:0,w:1,d:2,s:3};
@@ -453,7 +509,7 @@ addEventListener('appinstalled',()=>{$('inst').hidden=$('inst2').hidden=true;say
 $('inst').onclick=$('inst2').onclick=async()=>{if(!pide)return;const p=pide;pide=null;$('da').close();$('inst').hidden=$('inst2').hidden=true;try{await p.prompt()}catch{}};
 // La copia de Claude no lleva privacidad.html y abre la de la web en otra pestaña.
 const enWeb=/(^|\.)github\.io$|^localhost$/.test(location.hostname),enApp=location.hostname==='appassets.androidplatform.net';
-if(enWeb||enApp){$('priv').href='privacidad.html';$('priv').removeAttribute('target')}
+if(enWeb||enApp){for(const a of[$('priv'),$('jp')]){a.href='privacidad.html';a.removeAttribute('target')}$('jug').hidden=!SERVIDOR}   // la copia de Claude no puede conectar con el servidor
 if(enWeb){navigator.serviceWorker?.register('sw.js').catch(()=>{})}
 // En la app de Android, el enlace abre la ficha de Google Play, que ofrece «Actualizar» si hay una versión nueva.
 if(enApp)$('act').hidden=false;

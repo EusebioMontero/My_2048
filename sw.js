@@ -1,6 +1,6 @@
 // Guarda el juego en el dispositivo para jugar sin conexión.
 // Responde con la copia guardada y la renueva por detrás: un cambio publicado se ve al abrir el juego la vez siguiente.
-const PREFIJO='azulejos2048-',CACHE=PREFIJO+'v4';
+const PREFIJO='azulejos2048-',CACHE=PREFIJO+'v5';
 const ARCHIVOS=['./','azulejos.js','privacidad.html','manifest.json','icons/icono-192.png','icons/icono-512.png','icons/icono-adaptable-512.png',
 'fonts/caprasimo-latin-400-normal.woff2','fonts/figtree-latin-500-normal.woff2','fonts/figtree-latin-700-normal.woff2'];
 addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ARCHIVOS.map(a=>new Request(a,{cache:'reload'})))))});

@@ -3,6 +3,9 @@ plugins { id 'com.android.application' }
 // El número de versión que ve el jugador está en index.html.
 def version_juego = (file('../../index.html').getText('UTF-8') =~ /const VERSION='([\d.]+)'/)[0][1]
 
+// Único servidor con el que puede hablar la app: el de los nombres de usuario. Vacío si el juego aún no tiene.
+def servidor_juego = (file('../../index.html').getText('UTF-8') =~ /const SERVIDOR='(?:https:\/\/([^'\/]+))?'/)[0][1] ?: ''
+
 android {
     namespace 'io.github.eusebiomontero.azulejos2048'
     compileSdk 36
@@ -12,7 +15,9 @@ android {
         targetSdk 36
         versionCode 4        // súbelo en cada versión publicada
         versionName version_juego
+        resValue 'string', 'servidor', servidor_juego
     }
+    buildFeatures { resValues true }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
