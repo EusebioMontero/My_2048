@@ -19,10 +19,14 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:#fff;font:500 16px/1.4 Figtree,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #app{height:100%;container-type:size;touch-action:none}
 /* --w1: lado de una casilla respecto al ancho de la rejilla; --alto: alto del tablero respecto a su ancho */
-#in{--w1:.23;--alto:calc(1.015 + .93*var(--w1));--s:min(100cqw - 32px,(100cqh - 306px)/var(--alto),600px);--pad:calc(var(--s)*.036);--reja:calc(var(--s)*.928 - 6px);height:100%;display:grid;grid-template-columns:max(var(--s),min(100cqw - 32px,340px));justify-content:center;align-content:center;gap:14px;grid-template-areas:"top" "board" "foot"}
+#in{--w1:.23;--alto:calc(1.015 + .93*var(--w1));--s:min(100cqw - 32px,(100cqh - 316px)/var(--alto),600px);--pad:calc(var(--s)*.036);--reja:calc(var(--s)*.928 - 6px);height:100%;display:grid;grid-template-columns:max(var(--s),min(100cqw - 32px,340px));justify-content:center;align-content:center;gap:14px;grid-template-areas:"top" "board" "foot"}
 #in.basico{--alto:1}
 #top{grid-area:top;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
-h1{margin:0;font:400 clamp(34px,10cqw,48px)/.9 Caprasimo,Georgia,serif}
+h1{margin:0;font:400 clamp(30px,8.5cqw,44px)/.9 Caprasimo,Georgia,serif}
+/* El nombre va bajo el título; ::after agranda la zona que se toca hasta cubrir los dos */
+#yo{position:relative;display:flex;align-items:center;gap:5px;max-width:100%;min-height:0;margin-top:5px;padding:0;background:none;color:#fff;font-size:15px;line-height:1.1}
+#yo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-bottom:1px}#yo svg{width:14px;height:14px;flex:none}
+#yo::after{content:"";position:absolute;inset:-34px -6px -6px}
 #modo{display:flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:0;background:none;color:#fff;font-size:15px}
 #modo i{width:42px;height:24px;padding:3px;border-radius:12px;background:var(--deep);box-shadow:inset 0 0 0 2px #fff}
 #modo i::after{content:"";display:block;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .12s}
@@ -78,7 +82,7 @@ svg text{font-family:Caprasimo,Georgia,serif;text-anchor:middle}
 #frieze span{aspect-ratio:1;background:var(--deep);border-radius:3px}
 #more{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 #cols,#logros{position:relative}
-#more #logros{width:46px;padding:0;display:grid;place-content:center}#logros svg{width:25px;height:25px}
+#more :is(#logros,#rank){width:46px;padding:0;display:grid;place-content:center}:is(#logros,#rank) svg{width:25px;height:25px}
 #more button{padding:0 14px}
 #undo,#mon,.basico #ayuda{margin-left:auto}
 /* Las tres herramientas llevan su coste debajo, para que quepan en la fila */
@@ -86,6 +90,7 @@ svg text{font-family:Caprasimo,Georgia,serif;text-anchor:middle}
 #undo,#romper{min-width:46px;padding:0 6px;gap:1px}
 #undo>svg,#romper>svg{width:22px;height:22px}#acts .precio,#coste{font-size:14px}#coste:empty{display:none}
 #more #ayuda{width:46px;padding:0;border-radius:50%;font:400 24px/1 Caprasimo,Georgia,serif}
+#cols svg{display:none;width:25px;height:25px}
 #dup[aria-pressed=true],#romper[aria-pressed=true]{background:var(--sun);color:var(--night)}
 #more #mon{position:relative;padding:0 10px;display:flex;align-items:center;gap:6px;font:400 18px/1 Caprasimo,Georgia,serif}
 .mo{width:1.1em;height:1.1em;flex:none}
@@ -122,6 +127,15 @@ svg text{font-family:Caprasimo,Georgia,serif;text-anchor:middle}
 #dg li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;justify-content:initial;align-items:center}
 #dg li svg{border-radius:4px}#dg li b,#dg li small{display:block}#dg li small{font:500 15px/1.35 Figtree,system-ui,sans-serif}
 #dg li.falta svg{filter:grayscale(1);opacity:.45}
+#dr .filtro{display:flex;gap:8px;margin-bottom:12px}#dr .filtro div{display:flex;background:var(--deep);border-radius:6px}
+#dr .filtro button{padding:0 11px;background:none;color:#fff}#dr .filtro button[aria-pressed=true]{background:#fff;color:var(--night)}
+#rmio{margin:0 0 10px;font-weight:700;min-height:1.4em}
+#rlista{list-style:none;margin:0;padding:0}
+#rlista li{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto 44px;gap:8px;align-items:center;min-height:46px;padding:0 0 0 6px;border-top:1px solid rgb(255 255 255/.25)}
+#rlista li>b{font:400 19px/1 Caprasimo,Georgia,serif}#rlista li>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rlista li>strong{font-variant-numeric:tabular-nums}
+#rlista .soy{border-radius:6px;border-color:transparent;background:#fff;color:var(--night);font-weight:700}
+#rlista button{width:44px;min-height:44px;padding:0;display:grid;place-content:center;background:none;color:#fff}#rlista svg{width:18px;height:18px}
+#rlista li.pide{grid-template-columns:2.4em minmax(0,1fr) auto}#rlista .pide strong{display:none}#rlista .pide button{width:auto;padding:0 12px;background:var(--sun);color:var(--night)}
 dialog{width:min(560px,100% - 24px);max-height:calc(100% - 24px);padding:18px;border:0;border-radius:10px;background:var(--bg);color:#fff;overflow-y:auto;overscroll-behavior:contain}
 dialog::backdrop{background:rgb(6 14 48/.72)}
 dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
@@ -136,23 +150,24 @@ dialog h2{margin:0;font:400 30px/1.05 Caprasimo,Georgia,serif}
 .rot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;align-items:baseline}
 .muestra{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
 .col:disabled .muestra{filter:grayscale(1);opacity:.45}
-@container (max-width:384px){#acts{gap:6px}#dup{padding:0 12px}#new span{display:none}#more{gap:6px}#more button{padding:0 10px}}
+@container (max-width:384px){#acts{gap:6px}#dup{padding:0 12px}#new span{display:none}#more{gap:6px}#more button{padding:0 10px}#cols svg{display:block}#cols span{display:none}#more #cols{width:46px;padding:0;display:grid;place-content:center}}
+@container (max-width:340px){#more{gap:4px}#more #mon{padding:0 6px}}
 /* Si no cabe en la fila, queda en la ayuda */
 @container (max-width:490px){#inst{display:none}}
 @container (min-aspect-ratio:13/10) and (max-height:620px){
 #in{--s:min((100cqh - 34px)/var(--alto),50cqw);grid-template-columns:minmax(0,300px) var(--s);grid-template-areas:"top board" "foot board";column-gap:28px;align-content:center}
-#top{grid-template-columns:1fr;align-self:end}dl{text-align:left}#foot{align-self:start}h1{font-size:40px}#new span,#inst{display:none}#acts{gap:6px}#dup{padding:0 12px}#more{gap:6px}#more button{padding:0 10px}}
+#top{grid-template-columns:1fr;align-self:end}dl{text-align:left}#foot{align-self:start}h1{font-size:40px}#new span,#inst{display:none}#acts{gap:6px}#dup{padding:0 12px}#more{gap:6px}#more button{padding:0 10px}#cols svg{display:block}#cols span{display:none}#more #cols{width:46px;padding:0;display:grid;place-content:center}}
 @media(prefers-reduced-motion:reduce){.t,#modo i::after{transition:none}.new svg,.pop svg,.roto svg,#logro div{animation:none}}
 </style></head><body>
 <div id="app"><main id="in">
-<header id="top"><h1>2048</h1><dl><div><dt>Puntos</dt><dd id="score">0</dd></div><div><dt>Récord</dt><dd id="best">0</dd></div></dl>
+<header id="top"><div><h1>2048</h1><button id="yo" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="5.500"/><path d="M1.500 23a10.500 9 0 0 1 21 0Z"/></svg><span></span></button></div><dl><div><dt>Puntos</dt><dd id="score">0</dd></div><div><dt>Récord</dt><dd id="best">0</dd></div></dl>
 <div id="opc"><button id="modo" role="switch" aria-checked="true"><i></i>Avanzado</button><div id="sizes" role="group" aria-label="Tamaño del tablero"></div></div>
 <div id="acts"><button id="new" aria-label="Nueva partida">Nueva<span> partida</span></button>
 <button id="undo" class="dim" aria-label="Deshacer" title="Deshacer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4L3.5 8.5L8 13M4 8.5H14a6 6 0 0 1 0 12H9"/></svg><span id="coste"></span></button>
 <button id="dup" class="dim" aria-label="Duplicar un azulejo" aria-pressed="false">Duplicar<span class="precio"></span></button><button id="romper" class="dim" aria-label="Romper un azulejo" title="Romper un azulejo" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g transform="rotate(45 12 12)"><path d="M4.500 3.500H15.500L20 7.500V9H4.500Z"/><path d="M10 10.500H14V22a1.500 1.500 0 0 1-1.500 1.500H11.500A1.500 1.500 0 0 1 10 22Z"/></g></svg><span class="precio"></span></button></div></header>
 <section id="board"><div id="grid"></div><canvas id="chispas" aria-hidden="true" hidden></canvas>
 <div id="end" role="dialog" aria-labelledby="et" hidden><h2 id="et"></h2><p id="ep"></p><div><button id="e1"></button><button id="e3">Abrir hueco</button><button id="e4">Duplicar</button><button id="e5">Romper</button><button id="e2">Nueva partida</button></div></div></section>
-<footer id="foot"><div id="frieze" role="img"></div><div id="more"><button id="cols" class="dim">Azulejos</button><button id="logros" class="dim" aria-label="Logros" title="Logros"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3H17V10a5 5 0 0 1-10 0Z"/><path d="M7 5H3.500V7a4 4 0 0 0 4 4M17 5H20.500V7a4 4 0 0 1-4 4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 14H13V18H16.500V21H7.500V18H11Z"/></svg></button><button id="inst" hidden>Instalar</button><button id="mon" class="dim"><svg class="mo" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#ffc928"/><path d="M10 3L12.500 7.500L17 10L12.500 12.500L10 17L7.500 12.500L3 10L7.500 7.500Z" fill="#b4600f"/></svg><span id="nm">0</span><span id="gana" aria-hidden="true"></span></button><button id="ayuda" class="dim" aria-label="Ayuda" title="Ayuda">?</button></div><p id="msg" role="status"></p></footer>
+<footer id="foot"><div id="frieze" role="img"></div><div id="more"><button id="cols" class="dim" aria-label="Azulejos" title="Azulejos"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3H11V11H3ZM13 3H21V11H13ZM3 13H11V21H3ZM13 13H21V21H13Z"/></svg><span>Azulejos</span></button><button id="logros" class="dim" aria-label="Logros" title="Logros"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3H17V10a5 5 0 0 1-10 0Z"/><path d="M7 5H3.500V7a4 4 0 0 0 4 4M17 5H20.500V7a4 4 0 0 1-4 4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 14H13V18H16.500V21H7.500V18H11Z"/></svg></button><button id="rank" class="dim" aria-label="Ranking" title="Ranking" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.500 4H15.500V21H8.500ZM1 11H7.500V21H1ZM16.500 14H23V21H16.500Z"/></svg></button><button id="inst" hidden>Instalar</button><button id="mon" class="dim"><svg class="mo" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#ffc928"/><path d="M10 3L12.500 7.500L17 10L12.500 12.500L10 17L7.500 12.500L3 10L7.500 7.500Z" fill="#b4600f"/></svg><span id="nm">0</span><span id="gana" aria-hidden="true"></span></button><button id="ayuda" class="dim" aria-label="Ayuda" title="Ayuda">?</button></div><p id="msg" role="status"></p></footer>
 </main><div id="logro" role="status"></div></div>
 <dialog id="dlg" aria-labelledby="dt"><header><h2 id="dt">Colecciones</h2><button id="cerrar" class="dim">Cerrar</button></header><p id="saldo" class="precio"></p><div id="lista"></div></dialog>
 <dialog id="dg" class="txt" aria-labelledby="dgt"><header><h2 id="dgt">Logros</h2><button id="cerrarg" class="dim">Cerrar</button></header><p id="cuantos"></p><div id="llista"></div></dialog>
@@ -160,9 +175,13 @@ dialog h2{margin:0;font:400 30px/1.05 Caprasimo,Georgia,serif}
 <h3>Cómo se ganan</h3><ul id="ganas"></ul><p>Cadena: si el azulejo que acabas de unir se une otra vez en la jugada siguiente (2 y 2, luego 4 y 4, luego 8 y 8...), la cadena crece hasta que una jugada no la continúe. Con ×4 ganas 1 moneda; con ×5, 2; con ×6, 3...</p><h3>En qué se gastan</h3><ul id="gastas"></ul>
 <p>Las monedas sirven en todos los tableros y pasan de una partida a otra. Los huecos duran una partida.</p></dialog>
 <dialog id="dj" class="txt" aria-labelledby="djt"><header><h2 id="djt">Tu nombre</h2><button id="cerrarj" class="dim">Cerrar</button></header>
-<form id="fj" novalidate><p id="jq"></p><label for="jn">Nombre de usuario</label><input id="jn" maxlength="15" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-describedby="jr ja"><small id="jr">De 3 a 15 letras o números. No uses tu nombre completo.</small><p id="ja" role="status"></p>
-<div><button id="jg">Guardar</button><button id="jb" type="button" class="dim">Borrar mi nombre</button></div></form>
-<p>El nombre se guarda en el servidor del juego. Tus partidas siguen solo en este dispositivo. <a id="jp" href="https://eusebiomontero.github.io/My_2048/privacidad.html" target="_blank" rel="noopener">Privacidad</a></p></dialog>
+<form id="fj" novalidate><p id="jq"></p><label for="jn">Nombre de usuario</label><input id="jn" maxlength="15" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-describedby="jr ja"><small id="jr">De 3 a 15 letras o números. Puedes separarlos con un espacio, un guion o un guion bajo. No puede ser ofensivo ni estar cogido: «Ana», «ÁNA» y «A_na» cuentan como el mismo. Otros jugadores lo verán, así que no uses tu nombre completo.</small><p id="ja" role="status"></p>
+<div><button id="jg">Guardar</button><button id="jb" type="button" class="dim">Salir del ranking y borrar mis datos</button></div></form>
+<p>Tu nombre y tus récords se guardan en el servidor del juego y salen en el ranking. Tus partidas siguen solo en este dispositivo. <a id="jp" href="https://eusebiomontero.github.io/My_2048/privacidad.html" target="_blank" rel="noopener">Privacidad</a></p></dialog>
+<dialog id="dr" class="txt" aria-labelledby="drt"><header><h2 id="drt">Ranking</h2><button id="cerrarr" class="dim">Cerrar</button></header>
+<div class="filtro"><div id="rmodo" role="group" aria-label="Modo"><button value="a">Avanzado</button><button value="b">Básico</button></div><div id="rtam" role="group" aria-label="Tamaño del tablero"><button value="3">3×3</button><button value="4">4×4</button><button value="5">5×5</button></div></div>
+<p id="rmio" role="status"></p><ol id="rlista"></ol>
+<p>Tu récord de cada tablero se envía solo cuando hay conexión. Si no eliges nombre, sales con uno genérico.</p><div class="accesos" style="margin-top:12px"><button id="rnom"></button></div></dialog>
 <dialog id="da" class="txt" aria-labelledby="dat"><header><h2 id="dat">Ayuda</h2><button id="cerrara" class="dim">Cerrar</button></header>
 <div class="accesos"><button id="jug" hidden></button><a id="act" href="https://play.google.com/store/apps/details?id=io.github.eusebiomontero.azulejos2048" hidden>Buscar actualizaciones en Google Play</a><button id="inst2" hidden>Instalar el juego</button><button id="nov">Novedades de esta versión</button><a id="priv" href="https://eusebiomontero.github.io/My_2048/privacidad.html" target="_blank" rel="noopener">Privacidad</a></div>
 <div id="guia"></div><p id="ver"></p></dialog>
@@ -173,12 +192,11 @@ dialog h2{margin:0;font:400 30px/1.05 Caprasimo,Georgia,serif}
 {
 const $=i=>document.getElementById(i),KEY='azulejos2048',nf=new Intl.NumberFormat('es-ES');
 /* Versión y novedades: al subir VERSION, la lista se muestra una vez a quien ya jugaba. La app de Android toma de aquí su versionName. */
-const VERSION='1.3.0';
-const NOVEDADES=[['Nombre de usuario','Elige un nombre único desde la ayuda, en el botón «?». Es opcional y no pide correo ni contraseña.'],
-  ['Cadenas','Une dos azulejos y, en la jugada siguiente, une el que ha salido con otro igual. La cadena sube a ×2, ×3, ×4... y estalla cada vez con más fuerza. En avanzado, da monedas desde ×4.'],
-  ['Duplicar, a un solo precio','Cuesta lo mismo sea cual sea el azulejo. Empieza en 12 monedas y sube cada vez que lo usas en la partida.'],
-  ['El precio, en el botón','Duplicar y el martillo muestran siempre lo que cuesta usarlos.']];
-const SERVIDOR='https://juego-2048.eusebio-montero.workers.dev';   // dirección del servidor de nombres (carpeta servidor/), sin barra final. Vacía: el juego no ofrece poner nombre
+const VERSION='1.4.0';
+const NOVEDADES=[['Ranking','Compara tus récords con los de los demás jugadores, en el botón del podio. Hay una clasificación para cada modo y tamaño de tablero.'],
+  ['Tu nombre, a la vista','Aparece bajo el título y lo verán los demás en el ranking. Si no eliges uno, sales como «Jugador» y un número. Tócalo para cambiarlo.'],
+  ['Tú decides','A partir de ahora tus récords se envían al ranking. Si no quieres salir en él, toca tu nombre y elige «Salir del ranking».']];
+const SERVIDOR='https://juego-2048.eusebio-montero.workers.dev';   // dirección del servidor (carpeta servidor/), sin barra final. Vacía: el juego no tiene nombres ni ranking
 const META={3:512,4:2048,5:8192};                  // objetivo de cada tablero
 const meta=()=>avanzado||n>3?META[n]:256;           // sin huecos, el 3×3 no da para mucho más
 const ABRE=128;                                    // pone a la venta el primer hueco; cada vez que se dobla, otro
@@ -192,6 +210,7 @@ const premioHito=v=>v<ABRE?0:8*v/ABRE;              // 128: 8, 256: 16, 512: 32.
 const premioCombo=k=>k*(k-1)/2;                     // k uniones en una jugada: 2 dan 1, 3 dan 3, 4 dan 6...
 const premioCadena=k=>Math.max(0,k-3);               // eslabón k de una cadena: ×4 da 1, ×5 da 2... ×2 y ×3 no dan nada porque salen muy a menudo
 const {COLECCIONES,azulejo}=AZULEJOS;
+const enWeb=/(^|\.)github\.io$|^localhost$/.test(location.hostname),enApp=location.hostname==='appassets.androidplatform.net';
 
 /* ---------- Estado ---------- */
 // juegos[n] = {st, hist:[st...], best}, con st = {t:fichas, s:puntos, w:objetivo ya celebrado,
@@ -282,7 +301,7 @@ const draw=(gone=[],made=[],fresh=[])=>{
   if(eligiendo)for(const t of st.t){const rompe=eligiendo==='romper',p=rompe?pr:pd,fijo=rompe&&!rompible(st,t),b=document.createElement('button');
     b.className='px';b.disabled=p>mon||fijo;b.innerHTML=fijo?'':`<span class="precio">${MONEDA}${p}</span>`;
     b.setAttribute('aria-label',fijo?`El ${t.v} es tu mayor azulejo y no se rompe`:`${rompe?'Romper':'Duplicar'} el ${t.v} por ${p} monedas`);toque(b,()=>rompe?romper(t):duplica(t));els.get(t.id).append(b)}
-  mira(gone.length,made.length);save()};
+  mira(gone.length,made.length);save();programa()};
 const data=()=>({ver:2,avanzado,n,col,mon,top:top_,visto,uid,compradas,vista,logros,logrosVistos,juegos,basicos});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data()))}catch{}};
 let aviso;const say=(m,ms=3500)=>{clearTimeout(aviso);$('msg').textContent=m;if(m)aviso=setTimeout(()=>$('msg').textContent='',ms)};
@@ -440,10 +459,11 @@ $('mon').onclick=()=>{
 
 /* ---------- Ayuda y novedades ---------- */
 $('ayuda').onclick=()=>{
-  const{nombre}=leeJ();$('jug').textContent=nombre?`Tu nombre: ${nombre}`:'Poner nombre de usuario';
+  $('jug').textContent=leeJ().nombre?`Tu nombre: ${leeJ().nombre}`:'Poner nombre de usuario';
   $('guia').innerHTML=[['Cómo se juega',`Desliza el dedo, o usa las flechas, para mover todos los azulejos a la vez. Dos iguales que chocan se unen y suman: 2 y 2 hacen 4. En este tablero, el objetivo es el ${meta()}. La partida acaba cuando no queda ningún movimiento.`],
     ['Un consejo','Guarda el azulejo mayor en una esquina y ve uniendo los demás hacia él.'],
     ['Logros',`Hay ${TODOS.length}, en el botón de la copa. Valen para todos los tableros y no se pierden al deshacer.`],
+    ...(conRed?[['Ranking','El botón del podio abre la clasificación de cada modo y tamaño, con el récord de todos los jugadores. Para cambiar tu nombre o salir del ranking, toca tu nombre, bajo el título.']]:[]),
     ['Cadenas','Une dos azulejos y, en la jugada siguiente, une el que ha salido con otro igual: 2 y 2, luego 4 y 4, luego 8 y 8... La cadena sube a ×2, ×3, ×4... y se corta en cuanto una jugada no la continúa.'],
     ['Básico y avanzado','El básico es el 2048 de siempre, con deshacer gratis. El avanzado añade monedas, huecos, duplicar y romper. Se cambia con el interruptor de arriba.'],
     ['Monedas','Se ganan en el avanzado, al llegar al 128, 256, 512... y con los combos: unir varios azulejos en una jugada, que estallan uno tras otro, o encadenar uniones en jugadas seguidas. Toca tus monedas para ver los precios.'],
@@ -456,38 +476,89 @@ const novedades=()=>{
   $('dn').showModal();$('dn').scrollTop=0};
 $('nov').onclick=()=>{$('da').close();novedades()};
 $('dn').addEventListener('close',()=>{vista=VERSION;save()});
-for(const[d,c]of[['dlg','cerrar'],['dg','cerrarg'],['dm','cerrarm'],['da','cerrara'],['dj','cerrarj'],['dn','jugar']]){$(c).onclick=()=>$(d).close();$(d).onclick=e=>{if(e.target===$(d))$(d).close()}}
+for(const[d,c]of[['dlg','cerrar'],['dg','cerrarg'],['dm','cerrarm'],['da','cerrara'],['dj','cerrarj'],['dr','cerrarr'],['dn','jugar']]){$(c).onclick=()=>$(d).close();$(d).onclick=e=>{if(e.target===$(d))$(d).close()}}
 
-/* ---------- Nombre de usuario ---------- */
-// Es opcional y es lo único que sale del dispositivo. Va en su propia clave para no mezclarse con las partidas.
-// La clave del jugador se inventa aquí y se guarda antes de enviarla: si se corta la conexión, repetir el envío no pierde el nombre.
+/* ---------- Nombre de usuario y ranking ---------- */
+// El nombre y los récords son lo único que sale del dispositivo. Los datos del jugador van en su propia clave para no mezclarse con las partidas:
+// {clave, nombre, enviado:{a4:récord ya enviado...}, avisado:sabe que sus récords se envían, fuera:no quiere salir en el ranking}.
+// La clave se inventa aquí y se guarda antes de enviarla: si se corta la conexión, repetir el envío no crea otro jugador.
 const KEYJ=KEY+'-jugador';
-const leeJ=()=>{try{const j=JSON.parse(localStorage.getItem(KEYJ));return /^[0-9a-f]{64}$/.test(j?.clave)?j:{}}catch{return{}}};
+const leeJ=()=>{try{const{clave,...j}=JSON.parse(localStorage.getItem(KEYJ))||{};return /^[0-9a-f]{64}$/.test(clave)?{...j,clave}:{avisado:j.avisado,fuera:j.fuera}}catch{return{}}};
+const guardaJ=j=>{try{localStorage.setItem(KEYJ,JSON.stringify(j));return true}catch{return false}finally{pintaYo()}};
+const claveNueva=()=>[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const pintaYo=()=>{const nombre=leeJ().nombre||'Jugador';$('yo').querySelector('span').textContent=nombre;$('yo').setAttribute('aria-label',`Tu nombre: ${nombre}. Cambiar`)};
+const llama=async(method,ruta,cuerpo,clave=leeJ().clave)=>{   // lanza un error si no hay conexión
+  const r=await fetch(SERVIDOR+ruta,{method,headers:{...(clave&&{Authorization:'Bearer '+clave}),...(cuerpo&&{'Content-Type':'application/json'})},body:cuerpo&&JSON.stringify(cuerpo),keepalive:method==='PUT',signal:AbortSignal.timeout?.(12000)});
+  return{ok:r.ok,...await r.json()}};
 const avisoJ=t=>$('ja').textContent=t;
-let borraJ=false,ocupadoJ=false;                    // borrar pide un segundo toque; no se envían dos peticiones a la vez
-const pintaJ=()=>{const{nombre}=leeJ();borraJ=false;
-  $('jq').textContent=nombre?`Juegas como ${nombre}.`:'Elige un nombre único. Es opcional: puedes jugar sin él.';
-  $('jg').textContent=nombre?'Cambiar':'Guardar';$('jb').hidden=!nombre;$('jb').textContent='Borrar mi nombre'};
+let borraJ=false,ocupadoJ=false,enviando=null;      // borrar pide un segundo toque; no se envían dos peticiones a la vez
+const pintaJ=()=>{const{nombre,clave,fuera}=leeJ();borraJ=false;
+  $('jq').textContent=fuera?'No sales en el ranking. Si guardas un nombre, volverás a participar.':nombre?`Juegas como ${nombre}.`:'Elige un nombre único. Si no lo haces, saldrás en el ranking con uno genérico.';
+  $('jg').textContent=nombre?'Cambiar':'Guardar';$('jb').hidden=!!fuera;$('jb').textContent=clave?'Salir del ranking y borrar mis datos':'No salir en el ranking'};
+const NOVALE={corto:'necesita al menos 3 letras o números.',largo:'tiene más de 15 caracteres.',signos:'solo puede llevar letras y números, separados por un espacio, un guion o un guion bajo. Ni seguidos ni al principio o al final.',palabra:'puede resultar ofensivo.'};
 const pideJ=async(method,clave,cuerpo)=>{
   if(ocupadoJ)return;ocupadoJ=true;$('jg').disabled=$('jb').disabled=true;avisoJ('Un momento...');
-  try{const r=await fetch(SERVIDOR+'/jugador',{method,headers:{Authorization:'Bearer '+clave,'Content-Type':'application/json'},body:cuerpo&&JSON.stringify(cuerpo),signal:AbortSignal.timeout?.(12000)});
-    const d=await r.json();if(r.ok)return d;
-    avisoJ({nombre:'Ese nombre no vale. Usa de 3 a 15 letras o números; puedes separarlos con un espacio o un guion.',ocupado:'Ese nombre ya está cogido. Prueba con otro.',espera:'Demasiados intentos seguidos. Espera un minuto.'}[d.error]||'El servidor no responde bien. Inténtalo más tarde.')
+  try{await enviando;const d=await llama(method,'/jugador',cuerpo,clave);if(d.ok)return d;
+    avisoJ(d.error==='nombre'?`Ese nombre no vale: ${NOVALE[d.motivo]||'prueba con otro.'}`:d.motivo==='reservado'?'Ese nombre está reservado. Prueba con otro.':{ocupado:'Ese nombre ya está cogido. Prueba con otro.',espera:'Demasiados intentos seguidos. Espera un minuto.'}[d.error]||'El servidor no responde bien. Inténtalo más tarde.')
   }catch{avisoJ('No se ha podido conectar. Comprueba tu conexión e inténtalo otra vez.')}
   finally{ocupadoJ=false;$('jg').disabled=$('jb').disabled=false}};
-$('jug').onclick=()=>{$('da').close();$('jn').value=leeJ().nombre||'';avisoJ('');pintaJ();$('dj').showModal();$('dj').scrollTop=0};
+const abreJ=()=>{for(const i of['da','dr'])$(i).close();$('jn').value=leeJ().nombre||'';avisoJ('');pintaJ();$('dj').showModal();$('dj').scrollTop=0};
+$('jug').onclick=$('yo').onclick=$('rnom').onclick=abreJ;
 $('fj').onsubmit=async e=>{e.preventDefault();
   const nombre=$('jn').value.trim(),j=leeJ();
-  if(nombre.length<3)return avisoJ('El nombre necesita al menos 3 letras o números.');
+  if(nombre.length<3)return avisoJ(`Ese nombre no vale: ${NOVALE.corto}`);
   if(nombre===j.nombre)return avisoJ('Ya tienes ese nombre.');
-  const clave=j.clave||[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,'0')).join('');
-  try{localStorage.setItem(KEYJ,JSON.stringify({...j,clave}))}catch{return avisoJ('Este navegador no deja guardar datos, así que no se puede poner nombre.')}
+  const clave=j.clave||claveNueva();
+  if(!j.fuera&&!guardaJ({...j,clave}))return avisoJ('Este navegador no deja guardar datos, así que no se puede poner nombre.');
   const d=await pideJ('PUT',clave,{nombre});if(!d)return pintaJ();
-  localStorage.setItem(KEYJ,JSON.stringify({clave,nombre:d.nombre}));$('jn').value=d.nombre;pintaJ();avisoJ('Nombre guardado.')};
-$('jb').onclick=async()=>{
-  if(!borraJ){borraJ=true;$('jb').textContent='Toca otra vez para borrarlo';return avisoJ('Se borrará del servidor y otra persona podrá usarlo. Tus partidas no cambian.')}
-  const d=await pideJ('DELETE',leeJ().clave);if(!d)return pintaJ();
-  localStorage.removeItem(KEYJ);$('jn').value='';pintaJ();avisoJ('Nombre borrado.')};
+  guardaJ({...leeJ(),clave,nombre:d.nombre,avisado:true,fuera:undefined});$('jn').value=d.nombre;pintaJ();avisoJ('Nombre guardado.');sincroniza()};
+$('jb').onclick=async()=>{const{clave}=leeJ();
+  if(clave){if(!borraJ){borraJ=true;$('jb').textContent='Toca otra vez para borrarlos';return avisoJ('Se borrarán del servidor tu nombre y tus puntuaciones, y otra persona podrá usar el nombre. Tus partidas no cambian.')}
+    if(!await pideJ('DELETE',clave))return pintaJ()}
+  guardaJ({avisado:true,fuera:true});$('jn').value='';pintaJ();avisoJ('Ya no sales en el ranking.')};
+
+// Envío de récords: solo los que han subido, como mucho cada 30 segundos y al dejar el juego. Sin conexión se quedan pendientes.
+const conRed=!!SERVIDOR&&(enWeb||enApp);            // la copia de Claude no puede conectar con el servidor
+const ESPERA=30000;let reloj=0;
+const programa=()=>{if(conRed&&!reloj)reloj=setTimeout(()=>{reloj=0;sincroniza()},ESPERA)};
+const pendientes=j=>{const m={};for(const[l,js]of[['a',juegos],['b',basicos]])for(const t of[3,4,5]){const p=js[t]?.best|0;if(p>(j.enviado?.[l+t]|0))m[l+t]=p}return m};
+const sincroniza=()=>enviando??=(async()=>{
+  const j=leeJ(),marcas=pendientes(j);if(!conRed||ocupadoJ||j.fuera||!Object.keys(marcas).length)return;
+  if(!j.avisado){                                   // antes del primer envío, el jugador tiene que saberlo
+    if(!document.hidden&&!quieto()&&guardaJ({...j,avisado:true}))say(j.nombre?`Tus récords saldrán en el ranking como ${j.nombre}. Toca tu nombre, bajo el título, para cambiarlo o no salir.`:'Tus récords saldrán en el ranking con un nombre genérico. Toca «Jugador», bajo el título, para cambiarlo o no salir.',12000);
+    return programa()}
+  const clave=j.clave||claveNueva();if(!guardaJ({...j,clave}))return;
+  try{const d=await llama('PUT','/puntos',{marcas},clave);if(d.ok)guardaJ({...leeJ(),nombre:d.nombre||j.nombre,enviado:{...j.enviado,...marcas}})}catch{/* se reintenta con la siguiente jugada o al volver la conexión */}
+})().finally(()=>enviando=null);
+addEventListener('online',programa);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)sincroniza()});
+
+let rmodo='a',rtam=4,rvez=0;
+const BANDERA='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 2H6.500V22H4ZM8 3H21L17.500 8L21 13H8Z"/></svg>';
+const pintaR=async()=>{
+  const vez=++rvez,tabla=rmodo+rtam,mio=t=>$('rmio').textContent=t;
+  for(const b of $('rmodo').children)b.setAttribute('aria-pressed',b.value===rmodo);for(const b of $('rtam').children)b.setAttribute('aria-pressed',b.value==rtam);
+  $('rlista').textContent='';mio('Cargando...');
+  let d;try{if(leeJ().avisado)await sincroniza();d=await llama('GET','/ranking?tabla='+tabla)}catch{}
+  if(vez!==rvez)return;                             // ya se ha pedido otra tabla
+  const j=leeJ();$('rnom').textContent=j.fuera?'Volver a participar':j.nombre?'Cambiar mi nombre o salir del ranking':'Elegir mi nombre';
+  if(!d?.ok)return mio(d?.error==='espera'?'Demasiadas consultas seguidas. Espera un minuto.':d?'El servidor no responde bien. Inténtalo más tarde.':'Para ver el ranking necesitas conexión. Tus récords se enviarán cuando vuelva.');
+  const jug=d.total===1?'1 jugador':`${nf.format(d.total)} jugadores`;
+  mio(d.yo?`Vas en el puesto ${nf.format(d.yo.puesto)} de ${nf.format(d.total)}, con ${nf.format(d.yo.puntos)} puntos.`:!d.total?'Todavía no hay récords en este tablero.':j.fuera?`${jug}. Tú no participas.`:`${jug}. Juega en este tablero para aparecer.`);
+  const filas=d.yo&&!d.primeros.some(f=>f.id===d.yo.id)?[...d.primeros,d.yo]:d.primeros;
+  $('rlista').append(...filas.map(f=>{
+    const li=document.createElement('li'),[b,sp,st]=['b','span','strong'].map(t=>document.createElement(t)),soy=f.id===d.yo?.id;
+    b.textContent=nf.format(f.puesto);sp.textContent=f.nombre;st.textContent=nf.format(f.puntos);li.append(b,sp,st);li.classList.toggle('soy',soy);
+    if(!soy&&!f.generico&&j.clave){const q=document.createElement('button');q.innerHTML=BANDERA;q.title='Denunciar nombre';q.setAttribute('aria-label',`Denunciar el nombre ${f.nombre}`);li.append(q);
+      q.onclick=async()=>{
+        if(!li.classList.contains('pide')){li.classList.add('pide');q.textContent='Denunciar nombre';return}
+        q.disabled=true;let r;try{r=await llama('POST','/denuncia',{id:f.id,nombre:f.nombre})}catch{}
+        q.disabled=false;q.textContent=r?.ok?'Denunciado':r?.error==='jugador'?'Solo si sales en el ranking':'No se ha podido';if(r?.ok)q.disabled=true}}
+    return li}))};
+$('rank').onclick=()=>{rmodo=avanzado?'a':'b';rtam=n;$('dr').showModal();$('dr').scrollTop=0;pintaR()};
+for(const b of $('rmodo').children)b.onclick=()=>{rmodo=b.value;pintaR()};
+for(const b of $('rtam').children)b.onclick=()=>{rtam=+b.value;pintaR()};
+if(conRed){pintaYo();$('yo').hidden=$('rank').hidden=$('jug').hidden=false}
 
 /* ---------- Teclado y gestos ---------- */
 const KEYS={ArrowLeft:0,ArrowUp:1,ArrowRight:2,ArrowDown:3,a:0,w:1,d:2,s:3};
@@ -509,8 +580,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();pide=e;$('inst').h
 addEventListener('appinstalled',()=>{$('inst').hidden=$('inst2').hidden=true;say('Ya tienes el juego instalado.')});
 $('inst').onclick=$('inst2').onclick=async()=>{if(!pide)return;const p=pide;pide=null;$('da').close();$('inst').hidden=$('inst2').hidden=true;try{await p.prompt()}catch{}};
 // La copia de Claude no lleva privacidad.html y abre la de la web en otra pestaña.
-const enWeb=/(^|\.)github\.io$|^localhost$/.test(location.hostname),enApp=location.hostname==='appassets.androidplatform.net';
-if(enWeb||enApp){for(const a of[$('priv'),$('jp')]){a.href='privacidad.html';a.removeAttribute('target')}$('jug').hidden=!SERVIDOR}   // la copia de Claude no puede conectar con el servidor
+if(enWeb||enApp){for(const a of[$('priv'),$('jp')]){a.href='privacidad.html';a.removeAttribute('target')}}
 if(enWeb){navigator.serviceWorker?.register('sw.js').catch(()=>{})}
 // En la app de Android, el enlace abre la ficha de Google Play, que ofrece «Actualizar» si hay una versión nueva.
 if(enApp)$('act').hidden=false;

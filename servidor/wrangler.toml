@@ -15,3 +15,9 @@ database_id = "55af4686-1c78-4207-82c0-418b30d859ed"
 name = "FRENO"
 namespace_id = "2048"
 simple = { limit = 10, period = 60 }
+
+# Ver el ranking y enviar récords: 60 veces por minuto y dirección.
+[[ratelimits]]
+name = "FRENO_RANKING"
+namespace_id = "2049"
+simple = { limit = 60, period = 60 }
