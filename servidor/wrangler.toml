@@ -2,6 +2,9 @@ name = "juego-2048"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
 
+# Las ramas se compilan para comprobar que no fallan, sin acceso a la base de datos de los jugadores.
+previews = {}
+
 [[d1_databases]]
 binding = "DB"
 database_name = "2048_db"

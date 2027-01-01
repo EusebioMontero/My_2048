@@ -59,6 +59,12 @@ done
 [ $leidas -gt 0 ] || { echo "El texto de la privacidad no se ha leído ninguna vez"; exit 1; }
 python3 "$(dirname "$0")/compara.py" "$CRUDAS"/*.raw || { echo "La privacidad no se ve igual todas las veces"; exit 1; }
 
+# Nombre de usuario: la app llega al servidor real. Un nombre que solo rechaza el servidor no deja datos en él.
+adb shell am force-stop $APP; abre 6
+pulsa Ayuda; pulsa "Poner nombre de usuario"; pulsa "Nombre de usuario"
+adb shell input text "a--b"; adb shell input keyevent ENTER; sleep 3; foto 3d-nombre
+busca "Ese nombre no vale.*" > /dev/null || { echo "La app no conecta con el servidor de nombres"; exit 1; }
+
 adb shell cmd uimode night yes; sleep 5; viva; foto 4-oscuro
 adb shell cmd uimode night no; sleep 5
 adb shell settings put system accelerometer_rotation 0
