@@ -100,7 +100,7 @@ public class JuegoActivity extends Activity {
                     // responde 404 abajo
                 }
             }
-            if ("https".equals(uri.getScheme()) && getString(R.string.servidor).equals(uri.getHost())) return null;   // nombres de usuario: sale a internet
+            if ("https".equals(uri.getScheme()) && getString(R.string.servidor).equals(uri.getHost())) return null;   // nombres y ranking: sale a internet
             return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", Map.of(), new ByteArrayInputStream(new byte[0]));
         }
 

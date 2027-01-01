@@ -16,18 +16,6 @@ demo enter; demo clock -e hhmm 1200; demo battery -e level 100 -e plugged false;
 
 adb install -r "$APK"
 adb logcat -c
-abre 15; viva; sleep 8; foto 1-inicio
-for i in $(seq 12); do
-  adb shell input swipe 540 1400 540 1900 120; sleep .4
-  adb shell input swipe 700 1400 200 1400 120; sleep .4
-done
-sleep 8; viva; foto 2-jugadas
-distintas 1-inicio 2-jugadas "deslizar no mueve los azulejos"
-
-adb shell am force-stop $APP
-abre 10; viva; foto 3-reabierta
-
-# Ayuda y privacidad: se abren, y Atrás devuelve al juego.
 busca() {   # escribe el centro del elemento de la pantalla con ese texto
   local i n
   for i in $(seq 10); do
@@ -44,6 +32,22 @@ busca() {   # escribe el centro del elemento de la pantalla con ese texto
   foto error; return 1
 }
 pulsa() { local xy; xy=$(busca "$1"); adb shell input tap $xy; sleep 2; }
+
+abre 15; viva; sleep 8; foto 1-inicio
+# Antes de que pase un minuto y se envíe el primer récord, sale del ranking: la prueba no debe dejar jugadores en el servidor real.
+pulsa "Tu nombre: Jugador. Cambiar"; pulsa "No salir en el ranking"; busca "Ya no sales en el ranking." > /dev/null
+pulsa Cerrar
+for i in $(seq 12); do
+  adb shell input swipe 540 1400 540 1900 120; sleep .4
+  adb shell input swipe 700 1400 200 1400 120; sleep .4
+done
+sleep 8; viva; foto 2-jugadas
+distintas 1-inicio 2-jugadas "deslizar no mueve los azulejos"
+
+adb shell am force-stop $APP
+abre 10; viva; foto 3-reabierta
+
+# Ayuda y privacidad: se abren, y Atrás devuelve al juego.
 # Tras cambiar de página, WebView a veces deja vacío el árbol de accesibilidad: solo da el título.
 # Por eso cada vez se comprueban el título y la imagen, y el texto debe leerse al menos en una.
 leidas=0; CRUDAS=$(mktemp -d)
