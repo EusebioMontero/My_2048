@@ -1,0 +1,14 @@
+name = "juego-2048"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "juego-2048"
+database_id = "PENDIENTE"
+
+# Frena a quien intente registrar nombres en masa: 10 cambios por minuto y dirección.
+[[ratelimits]]
+name = "FRENO"
+namespace_id = "2048"
+simple = { limit = 10, period = 60 }

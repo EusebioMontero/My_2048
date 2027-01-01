@@ -97,6 +97,13 @@ svg text{font-family:Caprasimo,Georgia,serif;text-anchor:middle}
 .txt li b{flex:none}
 .txt p{margin:14px 0 0}
 #guia p{margin:0}
+#fj label{display:block;margin:16px 0 6px;font-weight:700}
+#fj input{width:100%;min-height:46px;padding:0 12px;border:0;border-radius:6px;background:#fff;color:var(--night);font:700 18px/1 Figtree,system-ui,sans-serif;-webkit-user-select:text;user-select:text}
+#fj input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#fj small{display:block;margin-top:6px;font:500 15px/1.35 Figtree,system-ui,sans-serif}
+#fj div{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#fj #ja{min-height:1.4em;font-weight:700}
+#dj a{color:var(--sun)}
 .accesos{display:grid;gap:8px}
 .accesos button,.accesos a{display:flex;align-items:center;justify-content:center;min-height:46px;padding:6px 16px;border-radius:6px;background:var(--deep);color:#fff;font:700 16px/1.2 Figtree,system-ui,sans-serif;text-align:center;text-decoration:none}
 .accesos a:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -152,8 +159,12 @@ dialog h2{margin:0;font:400 30px/1.05 Caprasimo,Georgia,serif}
 <dialog id="dm" class="txt" aria-labelledby="dmt"><header><h2 id="dmt">Monedas</h2><button id="cerrarm" class="dim">Cerrar</button></header>
 <h3>Cómo se ganan</h3><ul id="ganas"></ul><p>Cadena: si el azulejo que acabas de unir se une otra vez en la jugada siguiente (2 y 2, luego 4 y 4, luego 8 y 8...), la cadena crece hasta que una jugada no la continúe. Con ×4 ganas 1 moneda; con ×5, 2; con ×6, 3...</p><h3>En qué se gastan</h3><ul id="gastas"></ul>
 <p>Las monedas sirven en todos los tableros y pasan de una partida a otra. Los huecos duran una partida.</p></dialog>
+<dialog id="dj" class="txt" aria-labelledby="djt"><header><h2 id="djt">Tu nombre</h2><button id="cerrarj" class="dim">Cerrar</button></header>
+<form id="fj" novalidate><p id="jq"></p><label for="jn">Nombre de usuario</label><input id="jn" maxlength="15" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-describedby="jr ja"><small id="jr">De 3 a 15 letras o números. No uses tu nombre completo.</small><p id="ja" role="status"></p>
+<div><button id="jg">Guardar</button><button id="jb" type="button" class="dim">Borrar mi nombre</button></div></form>
+<p>El nombre se guarda en el servidor del juego. Tus partidas siguen solo en este dispositivo. <a id="jp" href="https://eusebiomontero.github.io/My_2048/privacidad.html" target="_blank" rel="noopener">Privacidad</a></p></dialog>
 <dialog id="da" class="txt" aria-labelledby="dat"><header><h2 id="dat">Ayuda</h2><button id="cerrara" class="dim">Cerrar</button></header>
-<div class="accesos"><a id="act" href="https://play.google.com/store/apps/details?id=io.github.eusebiomontero.azulejos2048" hidden>Buscar actualizaciones en Google Play</a><button id="inst2" hidden>Instalar el juego</button><button id="nov">Novedades de esta versión</button><a id="priv" href="https://eusebiomontero.github.io/My_2048/privacidad.html" target="_blank" rel="noopener">Privacidad</a></div>
+<div class="accesos"><button id="jug" hidden></button><a id="act" href="https://play.google.com/store/apps/details?id=io.github.eusebiomontero.azulejos2048" hidden>Buscar actualizaciones en Google Play</a><button id="inst2" hidden>Instalar el juego</button><button id="nov">Novedades de esta versión</button><a id="priv" href="https://eusebiomontero.github.io/My_2048/privacidad.html" target="_blank" rel="noopener">Privacidad</a></div>
 <div id="guia"></div><p id="ver"></p></dialog>
 <dialog id="dn" class="txt" aria-labelledby="dnt"><header><h2 id="dnt">Novedades</h2><b id="dnv"></b></header>
 <ul id="dnl"></ul><button id="jugar">Jugar</button></dialog>
@@ -166,6 +177,7 @@ const VERSION='1.2.2';
 const NOVEDADES=[['Cadenas','Une dos azulejos y, en la jugada siguiente, une el que ha salido con otro igual. La cadena sube a ×2, ×3, ×4... y estalla cada vez con más fuerza. En avanzado, da monedas desde ×4.'],
   ['Duplicar, a un solo precio','Cuesta lo mismo sea cual sea el azulejo. Empieza en 12 monedas y sube cada vez que lo usas en la partida.'],
   ['El precio, en el botón','Duplicar y el martillo muestran siempre lo que cuesta usarlos.']];
+const SERVIDOR='';                                 // dirección del servidor de nombres (carpeta servidor/), sin barra final. Vacía: el juego no ofrece poner nombre
 const META={3:512,4:2048,5:8192};                  // objetivo de cada tablero
 const meta=()=>avanzado||n>3?META[n]:256;           // sin huecos, el 3×3 no da para mucho más
 const ABRE=128;                                    // pone a la venta el primer hueco; cada vez que se dobla, otro
@@ -427,6 +439,7 @@ $('mon').onclick=()=>{
 
 /* ---------- Ayuda y novedades ---------- */
 $('ayuda').onclick=()=>{
+  const{nombre}=leeJ();$('jug').textContent=nombre?`Tu nombre: ${nombre}`:'Poner nombre de usuario';
   $('guia').innerHTML=[['Cómo se juega',`Desliza el dedo, o usa las flechas, para mover todos los azulejos a la vez. Dos iguales que chocan se unen y suman: 2 y 2 hacen 4. En este tablero, el objetivo es el ${meta()}. La partida acaba cuando no queda ningún movimiento.`],
     ['Un consejo','Guarda el azulejo mayor en una esquina y ve uniendo los demás hacia él.'],
     ['Logros',`Hay ${TODOS.length}, en el botón de la copa. Valen para todos los tableros y no se pierden al deshacer.`],
@@ -442,7 +455,38 @@ const novedades=()=>{
   $('dn').showModal();$('dn').scrollTop=0};
 $('nov').onclick=()=>{$('da').close();novedades()};
 $('dn').addEventListener('close',()=>{vista=VERSION;save()});
-for(const[d,c]of[['dlg','cerrar'],['dg','cerrarg'],['dm','cerrarm'],['da','cerrara'],['dn','jugar']]){$(c).onclick=()=>$(d).close();$(d).onclick=e=>{if(e.target===$(d))$(d).close()}}
+for(const[d,c]of[['dlg','cerrar'],['dg','cerrarg'],['dm','cerrarm'],['da','cerrara'],['dj','cerrarj'],['dn','jugar']]){$(c).onclick=()=>$(d).close();$(d).onclick=e=>{if(e.target===$(d))$(d).close()}}
+
+/* ---------- Nombre de usuario ---------- */
+// Es opcional y es lo único que sale del dispositivo. Va en su propia clave para no mezclarse con las partidas.
+// La clave del jugador se inventa aquí y se guarda antes de enviarla: si se corta la conexión, repetir el envío no pierde el nombre.
+const KEYJ=KEY+'-jugador';
+const leeJ=()=>{try{const j=JSON.parse(localStorage.getItem(KEYJ));return /^[0-9a-f]{64}$/.test(j?.clave)?j:{}}catch{return{}}};
+const avisoJ=t=>$('ja').textContent=t;
+let borraJ=false,ocupadoJ=false;                    // borrar pide un segundo toque; no se envían dos peticiones a la vez
+const pintaJ=()=>{const{nombre}=leeJ();borraJ=false;
+  $('jq').textContent=nombre?`Juegas como ${nombre}.`:'Elige un nombre único. Es opcional: puedes jugar sin él.';
+  $('jg').textContent=nombre?'Cambiar':'Guardar';$('jb').hidden=!nombre;$('jb').textContent='Borrar mi nombre'};
+const pideJ=async(method,clave,cuerpo)=>{
+  if(ocupadoJ)return;ocupadoJ=true;$('jg').disabled=$('jb').disabled=true;avisoJ('Un momento...');
+  try{const r=await fetch(SERVIDOR+'/jugador',{method,headers:{Authorization:'Bearer '+clave,'Content-Type':'application/json'},body:cuerpo&&JSON.stringify(cuerpo),signal:AbortSignal.timeout?.(12000)});
+    const d=await r.json();if(r.ok)return d;
+    avisoJ({nombre:'Ese nombre no vale. Usa de 3 a 15 letras o números; puedes separarlos con un espacio o un guion.',ocupado:'Ese nombre ya está cogido. Prueba con otro.',espera:'Demasiados intentos seguidos. Espera un minuto.'}[d.error]||'El servidor no responde bien. Inténtalo más tarde.')
+  }catch{avisoJ('No se ha podido conectar. Comprueba tu conexión e inténtalo otra vez.')}
+  finally{ocupadoJ=false;$('jg').disabled=$('jb').disabled=false}};
+$('jug').onclick=()=>{$('da').close();$('jn').value=leeJ().nombre||'';avisoJ('');pintaJ();$('dj').showModal();$('dj').scrollTop=0};
+$('fj').onsubmit=async e=>{e.preventDefault();
+  const nombre=$('jn').value.trim(),j=leeJ();
+  if(nombre.length<3)return avisoJ('El nombre necesita al menos 3 letras o números.');
+  if(nombre===j.nombre)return avisoJ('Ya tienes ese nombre.');
+  const clave=j.clave||[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  try{localStorage.setItem(KEYJ,JSON.stringify({...j,clave}))}catch{return avisoJ('Este navegador no deja guardar datos, así que no se puede poner nombre.')}
+  const d=await pideJ('PUT',clave,{nombre});if(!d)return pintaJ();
+  localStorage.setItem(KEYJ,JSON.stringify({clave,nombre:d.nombre}));$('jn').value=d.nombre;pintaJ();avisoJ('Nombre guardado.')};
+$('jb').onclick=async()=>{
+  if(!borraJ){borraJ=true;$('jb').textContent='Toca otra vez para borrarlo';return avisoJ('Se borrará del servidor y otra persona podrá usarlo. Tus partidas no cambian.')}
+  const d=await pideJ('DELETE',leeJ().clave);if(!d)return pintaJ();
+  localStorage.removeItem(KEYJ);$('jn').value='';pintaJ();avisoJ('Nombre borrado.')};
 
 /* ---------- Teclado y gestos ---------- */
 const KEYS={ArrowLeft:0,ArrowUp:1,ArrowRight:2,ArrowDown:3,a:0,w:1,d:2,s:3};
@@ -465,7 +509,7 @@ addEventListener('appinstalled',()=>{$('inst').hidden=$('inst2').hidden=true;say
 $('inst').onclick=$('inst2').onclick=async()=>{if(!pide)return;const p=pide;pide=null;$('da').close();$('inst').hidden=$('inst2').hidden=true;try{await p.prompt()}catch{}};
 // La copia de Claude no lleva privacidad.html y abre la de la web en otra pestaña.
 const enWeb=/(^|\.)github\.io$|^localhost$/.test(location.hostname),enApp=location.hostname==='appassets.androidplatform.net';
-if(enWeb||enApp){$('priv').href='privacidad.html';$('priv').removeAttribute('target')}
+if(enWeb||enApp){for(const a of[$('priv'),$('jp')]){a.href='privacidad.html';a.removeAttribute('target')}$('jug').hidden=!SERVIDOR}   // la copia de Claude no puede conectar con el servidor
 if(enWeb){navigator.serviceWorker?.register('sw.js').catch(()=>{})}
 // En la app de Android, el enlace abre la ficha de Google Play, que ofrece «Actualizar» si hay una versión nueva.
 if(enApp)$('act').hidden=false;

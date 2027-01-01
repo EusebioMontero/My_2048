@@ -23,7 +23,9 @@ Una versión del juego 2048 en la que cada número es un azulejo pintado distint
 - **Colecciones de azulejos.** La andaluza se desbloquea con el 512, la portuguesa con el 1024 y la modernista con el 2048. La hidráulica (80 monedas), la mudéjar (120), la otomana (160) y la japonesa (200) se compran.
 - **Logros.** Hay 18, en el botón de la copa: 12 para los dos modos y 6 para el avanzado. Se guardan en el dispositivo, no se pierden al deshacer y no dan monedas.
 
-Se puede instalar en el móvil y jugar sin conexión. Todo se guarda en el navegador de cada dispositivo. El botón «?» abre la ayuda, con la guía, la privacidad y las novedades. En la app de Android también lleva a su ficha de Google Play para buscar actualizaciones.
+- **Nombre de usuario.** Es opcional y único, sin correo ni contraseña. Se pone, se cambia y se borra desde la ayuda.
+
+Se puede instalar en el móvil y jugar sin conexión. Todo se guarda en el navegador de cada dispositivo, salvo el nombre de usuario, que está en el servidor. El botón «?» abre la ayuda, con la guía, la privacidad y las novedades. En la app de Android también lleva a su ficha de Google Play para buscar actualizaciones.
 
 ## Desarrollo
 
@@ -33,7 +35,14 @@ La web no tiene dependencias ni compilación.
 - `azulejos.js`: dibujo de los azulejos y lista de colecciones.
 - `sw.js`: copia para jugar sin conexión. Si añades o renombras archivos, actualiza su lista y sube el número de versión.
 - `privacidad.html`: política de privacidad, enlazada desde Google Play.
+- `servidor/`: el servidor de los nombres de usuario, un Worker de Cloudflare con una base de datos D1.
 - `android/`: la app. Es una pantalla que muestra los mismos archivos de la web, que se copian dentro al compilar.
+
+### Servidor de nombres
+
+`servidor/wrangler.toml` lleva el identificador de la base de datos D1, y `SERVIDOR`, en `index.html`, la dirección del Worker. Si `SERVIDOR` está vacío, el juego no muestra el botón del nombre. La tabla se crea sola. Para probarlo en local: `cd servidor && npm ci && npm run prueba`.
+
+Cloudflare lo publica al cambiar `main`, con el repositorio conectado al Worker `juego-2048` y `servidor` como directorio raíz.
 
 ### Publicar una versión de Android
 
