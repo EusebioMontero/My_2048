@@ -654,7 +654,7 @@ const abreV=()=>{$('dr').close();$('da').close();vmsg(espera?`Estás en la lista
 if(PRUEBAS){$('vmin').insertAdjacentHTML('afterbegin','<button value=".5">30 s</button>');document.body.insertAdjacentHTML('beforeend',`<div id="marca-pruebas">PRUEBAS${otroJ?' · jugador '+otroJ.replace(/\W/g,''):''}</div>`)}
 for(const b of $('vtam').children)b.onclick=()=>{dn_=+b.value;pintaV()};
 for(const b of $('vmin').children)b.onclick=()=>{dmin=+b.value;pintaV()};
-toque($('vs'),abreV);
+$('vs').onclick=abreV;                              // sin toque(): abriría al levantar el dedo, y el click que llega después caería en el fondo de la ventana y la cerraría
 $('dv').addEventListener('close',()=>{if(retado){dice('cancela');noReto()}suelta()});
 $('vesp').onclick=()=>{
   if(retado){dice('cancela');return noReto('Reto cancelado.')}
