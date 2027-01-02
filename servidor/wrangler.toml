@@ -21,3 +21,44 @@ simple = { limit = 10, period = 60 }
 name = "FRENO_RANKING"
 namespace_id = "2049"
 simple = { limit = 60, period = 60 }
+
+# Sala de los duelos (src/arena.js).
+[[durable_objects.bindings]]
+name = "ARENA"
+class_name = "Arena"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Arena"]
+
+# ---------- Entorno de pruebas ----------
+# Otro Worker, «juego-2048-pruebas», con su propia base de datos y su propia sala, que además sirve el juego.
+# Cloudflare lo publica al subir cualquier rama que no sea main. En local: npm run local.
+[env.pruebas]
+name = "juego-2048-pruebas"
+vars = { PRUEBAS = "1" }
+
+[env.pruebas.build]
+command = "node copia-web.mjs"
+
+[env.pruebas.assets]
+directory = "web"
+
+[[env.pruebas.d1_databases]]
+binding = "DB"
+database_name = "2048_pruebas"
+database_id = "502edc9a-320e-4d2a-aa8f-da5c301c0c3c"
+
+[[env.pruebas.ratelimits]]
+name = "FRENO"
+namespace_id = "20480"
+simple = { limit = 10, period = 60 }
+
+[[env.pruebas.ratelimits]]
+name = "FRENO_RANKING"
+namespace_id = "20490"
+simple = { limit = 60, period = 60 }
+
+[[env.pruebas.durable_objects.bindings]]
+name = "ARENA"
+class_name = "Arena"

@@ -26,6 +26,7 @@ try {
   for (const [malo, motivo] of [['ab', 'corto'], ['a'.repeat(16), 'largo'], ['<b>hola', 'signos'], ['a__b', 'signos'], ['-abc', 'signos'], ['аdmin', 'signos'], ['', 'corto'], [null, 'corto'], [7, 'corto']]) assert.deepEqual(await pide('PUT', ana, { nombre: malo }), [400, { error: 'nombre', motivo }], String(malo));
   assert.equal((await pide('PUT', ana, 'no es json'))[0], 400);
   assert.equal((await pide('PUT', ana, { nombre: 'Admin' }))[0], 409);
+  assert.equal((await pide('PUT', ana, { nombre: 'Robot' }))[0], 409, 'nadie se hace pasar por el robot');
   assert.equal((await pide('PUT', null, { nombre: 'Marta' }))[0], 401);
   assert.equal((await pide('PUT', 'corta', { nombre: 'Marta' }))[0], 401);
   assert.equal((await pide('GET', ana))[0], 405);

@@ -43,6 +43,33 @@ button:disabled{opacity:.5;cursor:default}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .dim{background:var(--deep);color:#fff}
 #new{white-space:nowrap}
+#vs{position:relative;flex:none;width:44px;min-height:44px;padding:0;margin-left:auto;font:400 19px/1 Caprasimo,Georgia,serif}
+#vs+#sizes{margin-left:0}#vs[hidden]+#sizes{margin-left:auto}
+#vs.espera::after{content:"";position:absolute;inset:-4px;border:3px solid #fff;border-radius:9px;animation:late 1.2s ease-in-out infinite alternate}
+@keyframes late{to{opacity:.15}}
+/* Duelo: el marcador ocupa el sitio de los ajustes y las herramientas */
+#marcador{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px 12px;align-items:end;height:100px;padding:10px 14px 12px;border-radius:8px;background:var(--deep)}
+#marcador>div{display:grid;gap:2px}#marcador>div:nth-child(3){text-align:right}
+#marcador span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;line-height:1.2}
+#marcador b{font:400 28px/1.1 Caprasimo,Georgia,serif;font-variant-numeric:tabular-nums}
+#reloj{min-width:3.1em;padding:5px 8px;border-radius:6px;background:#fff;color:var(--night);font:400 26px/1 Caprasimo,Georgia,serif;font-variant-numeric:tabular-nums;text-align:center;align-self:center}
+#reloj.fin{background:var(--sun)}
+#ventaja{grid-column:1/-1;height:8px;border-radius:4px;background:#fff;overflow:hidden}
+#ventaja i{display:block;height:100%;width:50%;background:var(--sun);transition:width .25s}
+.duelo :is(#opc,#acts,#more,dl){display:none}.duelo #yo{pointer-events:none}
+#rendirse{margin-top:10px}
+#cuenta{position:absolute;inset:0;z-index:5;display:grid;place-content:center;background:rgb(12 28 84/.72);font:400 clamp(70px,28cqw,150px)/1 Caprasimo,Georgia,serif;color:var(--sun)}
+.opciones{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.opciones div{display:flex;background:var(--deep);border-radius:6px}
+.opciones button{padding:0 12px;background:none;color:#fff}.opciones button[aria-pressed=true]{background:#fff;color:var(--night)}.opciones button:disabled{opacity:1;cursor:default}.opciones button:disabled:not([aria-pressed=true]){opacity:.5}
+#dv h3{margin-top:22px}#vesp{width:100%}#vmsg{min-height:1.4em;font-weight:700;margin:10px 0 0}
+#vlista{list-style:none;margin:0;padding:0}
+#vlista li{display:flex;align-items:center;gap:8px;padding:6px 0}#vlista li>span{flex:1}#vlista li>span>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#vlista small{font-size:15px}
+#vlista .bandera{width:44px;padding:0;display:grid;place-content:center;background:none;color:#fff}#vlista .bandera svg{width:18px;height:18px}
+#vlista .pide .bandera{width:auto;padding:0 12px;background:var(--sun);color:var(--night)}#vlista .pide .retar{display:none}
+#dq p,#df p{margin:0 0 14px}#dq .dos,#df .dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#fpuntos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px;text-align:left}#fpuntos div{padding:10px 14px;border-radius:8px;background:var(--deep)}#fpuntos .gana{background:#fff;color:var(--night)}
+#fpuntos dt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#fpuntos dd{font-size:30px}
+#marca-pruebas{position:fixed;left:0;bottom:0;z-index:9;padding:2px 8px;background:#c8102e;color:#fff;font:700 12px/1.5 Figtree,system-ui,sans-serif;pointer-events:none}
 #sizes{display:flex;margin-left:auto;background:var(--deep);border-radius:6px}
 #sizes button{width:44px;padding:0;background:none;color:#fff}
 #sizes button[aria-pressed=true]{background:#fff;color:var(--night)}
@@ -151,24 +178,33 @@ dialog h2{margin:0;font:400 30px/1.05 Caprasimo,Georgia,serif}
 .muestra{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
 .col:disabled .muestra{filter:grayscale(1);opacity:.45}
 @container (max-width:384px){#acts{gap:6px}#dup{padding:0 12px}#new span{display:none}#more{gap:6px}#more button{padding:0 10px}#cols svg{display:block}#cols span{display:none}#more #cols{width:46px;padding:0;display:grid;place-content:center}}
-@container (max-width:340px){#more{gap:4px}#more #mon{padding:0 6px}}
+@container (max-width:340px){#opc{gap:5px}#modo{gap:5px;font-size:14px}#modo i{width:38px}#modo[aria-checked=true] i::after{transform:translateX(14px)}#sizes button,#vs{width:38px;font-size:15px}#more{gap:4px}#more #mon{padding:0 6px}}
 /* Si no cabe en la fila, queda en la ayuda */
 @container (max-width:490px){#inst{display:none}}
 @container (min-aspect-ratio:13/10) and (max-height:620px){
 #in{--s:min((100cqh - 34px)/var(--alto),50cqw);grid-template-columns:minmax(0,300px) var(--s);grid-template-areas:"top board" "foot board";column-gap:28px;align-content:center}
 #top{grid-template-columns:1fr;align-self:end}dl{text-align:left}#foot{align-self:start}h1{font-size:40px}#new span,#inst{display:none}#acts{gap:6px}#dup{padding:0 12px}#more{gap:6px}#more button{padding:0 10px}#cols svg{display:block}#cols span{display:none}#more #cols{width:46px;padding:0;display:grid;place-content:center}}
-@media(prefers-reduced-motion:reduce){.t,#modo i::after{transition:none}.new svg,.pop svg,.roto svg,#logro div{animation:none}}
+@media(prefers-reduced-motion:reduce){.t,#modo i::after{transition:none}.new svg,.pop svg,.roto svg,#logro div,#vs.espera::after{animation:none}#ventaja i{transition:none}}
 </style></head><body>
 <div id="app"><main id="in">
 <header id="top"><div><h1>2048</h1><button id="yo" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="5.500"/><path d="M1.500 23a10.500 9 0 0 1 21 0Z"/></svg><span></span></button></div><dl><div><dt>Puntos</dt><dd id="score">0</dd></div><div><dt>Récord</dt><dd id="best">0</dd></div></dl>
-<div id="opc"><button id="modo" role="switch" aria-checked="true"><i></i>Avanzado</button><div id="sizes" role="group" aria-label="Tamaño del tablero"></div></div>
+<div id="opc"><button id="modo" role="switch" aria-checked="true"><i></i>Avanzado</button><button id="vs" aria-label="Jugador contra jugador" title="Jugador contra jugador" hidden>VS</button><div id="sizes" role="group" aria-label="Tamaño del tablero"></div></div>
+<div id="marcador" hidden><div><span>Tú</span><b id="mp">0</b></div><div id="reloj" role="timer"></div><div><span id="rn"></span><b id="rp">0</b></div><div id="ventaja" aria-hidden="true"><i></i></div></div>
 <div id="acts"><button id="new" aria-label="Nueva partida">Nueva<span> partida</span></button>
 <button id="undo" class="dim" aria-label="Deshacer" title="Deshacer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4L3.5 8.5L8 13M4 8.5H14a6 6 0 0 1 0 12H9"/></svg><span id="coste"></span></button>
 <button id="dup" class="dim" aria-label="Duplicar un azulejo" aria-pressed="false">Duplicar<span class="precio"></span></button><button id="romper" class="dim" aria-label="Romper un azulejo" title="Romper un azulejo" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g transform="rotate(45 12 12)"><path d="M4.500 3.500H15.500L20 7.500V9H4.500Z"/><path d="M10 10.500H14V22a1.500 1.500 0 0 1-1.500 1.500H11.500A1.500 1.500 0 0 1 10 22Z"/></g></svg><span class="precio"></span></button></div></header>
 <section id="board"><div id="grid"></div><canvas id="chispas" aria-hidden="true" hidden></canvas>
+<div id="cuenta" hidden></div>
 <div id="end" role="dialog" aria-labelledby="et" hidden><h2 id="et"></h2><p id="ep"></p><div><button id="e1"></button><button id="e3">Abrir hueco</button><button id="e4">Duplicar</button><button id="e5">Romper</button><button id="e2">Nueva partida</button></div></div></section>
-<footer id="foot"><div id="frieze" role="img"></div><div id="more"><button id="cols" class="dim" aria-label="Azulejos" title="Azulejos"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3H11V11H3ZM13 3H21V11H13ZM3 13H11V21H3ZM13 13H21V21H13Z"/></svg><span>Azulejos</span></button><button id="logros" class="dim" aria-label="Logros" title="Logros"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3H17V10a5 5 0 0 1-10 0Z"/><path d="M7 5H3.500V7a4 4 0 0 0 4 4M17 5H20.500V7a4 4 0 0 1-4 4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 14H13V18H16.500V21H7.500V18H11Z"/></svg></button><button id="rank" class="dim" aria-label="Ranking" title="Ranking" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.500 4H15.500V21H8.500ZM1 11H7.500V21H1ZM16.500 14H23V21H16.500Z"/></svg></button><button id="inst" hidden>Instalar</button><button id="mon" class="dim"><svg class="mo" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#ffc928"/><path d="M10 3L12.500 7.500L17 10L12.500 12.500L10 17L7.500 12.500L3 10L7.500 7.500Z" fill="#b4600f"/></svg><span id="nm">0</span><span id="gana" aria-hidden="true"></span></button><button id="ayuda" class="dim" aria-label="Ayuda" title="Ayuda">?</button></div><p id="msg" role="status"></p></footer>
+<footer id="foot"><div id="frieze" role="img"></div><div id="more"><button id="cols" class="dim" aria-label="Azulejos" title="Azulejos"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3H11V11H3ZM13 3H21V11H13ZM3 13H11V21H3ZM13 13H21V21H13Z"/></svg><span>Azulejos</span></button><button id="logros" class="dim" aria-label="Logros" title="Logros"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3H17V10a5 5 0 0 1-10 0Z"/><path d="M7 5H3.500V7a4 4 0 0 0 4 4M17 5H20.500V7a4 4 0 0 1-4 4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 14H13V18H16.500V21H7.500V18H11Z"/></svg></button><button id="rank" class="dim" aria-label="Ranking" title="Ranking" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.500 4H15.500V21H8.500ZM1 11H7.500V21H1ZM16.500 14H23V21H16.500Z"/></svg></button><button id="inst" hidden>Instalar</button><button id="mon" class="dim"><svg class="mo" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#ffc928"/><path d="M10 3L12.500 7.500L17 10L12.500 12.500L10 17L7.500 12.500L3 10L7.500 7.500Z" fill="#b4600f"/></svg><span id="nm">0</span><span id="gana" aria-hidden="true"></span></button><button id="ayuda" class="dim" aria-label="Ayuda" title="Ayuda">?</button></div><button id="rendirse" class="dim" hidden>Abandonar</button><p id="msg" role="status"></p></footer>
 </main><div id="logro" role="status"></div></div>
+<dialog id="dq" class="txt" aria-labelledby="dqt"><header><h2 id="dqt">¡Te retan!</h2><b id="qseg"></b></header><p id="qp"></p><div class="dos"><button id="qsi">Aceptar</button><button id="qno" class="dim">Ahora no</button></div></dialog>
+<dialog id="df" class="txt" aria-labelledby="dft"><header><h2 id="dft"></h2></header><p id="fp"></p><dl id="fpuntos"><div><dt>Tú</dt><dd></dd></div><div><dt></dt><dd></dd></div></dl><div class="dos"><button id="fotro">Otro duelo</button><button id="cerrarf" class="dim">Cerrar</button></div></dialog>
+<dialog id="dv" class="txt" aria-labelledby="dvt"><header><h2 id="dvt">Duelos</h2><button id="cerrarv" class="dim">Cerrar</button></header>
+<p style="margin:0 0 14px">Los dos jugáis a la vez, en modo básico y con los mismos azulejos. Gana quien tenga más puntos al acabar el tiempo.</p>
+<div class="opciones"><div id="vtam" role="group" aria-label="Tamaño del tablero"><button value="3">3×3</button><button value="4">4×4</button><button value="5">5×5</button></div><div id="vmin" role="group" aria-label="Tiempo"><button value="2">2 min</button><button value="4">4 min</button><button value="8">8 min</button></div></div>
+<button id="vesp">Esperar rival</button><p id="vmsg" role="status"></p>
+<h3>Quieren jugar</h3><ul id="vlista"></ul><p id="vnom"></p></dialog>
 <dialog id="dlg" aria-labelledby="dt"><header><h2 id="dt">Colecciones</h2><button id="cerrar" class="dim">Cerrar</button></header><p id="saldo" class="precio"></p><div id="lista"></div></dialog>
 <dialog id="dg" class="txt" aria-labelledby="dgt"><header><h2 id="dgt">Logros</h2><button id="cerrarg" class="dim">Cerrar</button></header><p id="cuantos"></p><div id="llista"></div></dialog>
 <dialog id="dm" class="txt" aria-labelledby="dmt"><header><h2 id="dmt">Monedas</h2><button id="cerrarm" class="dim">Cerrar</button></header>
@@ -187,16 +223,21 @@ dialog h2{margin:0;font:400 30px/1.05 Caprasimo,Georgia,serif}
 <div id="guia"></div><p id="ver"></p></dialog>
 <dialog id="dn" class="txt" aria-labelledby="dnt"><header><h2 id="dnt">Novedades</h2><b id="dnv"></b></header>
 <ul id="dnl"></ul><button id="jugar">Jugar</button></dialog>
+<script src="reglas.js"></script>
 <script src="azulejos.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i),KEY='azulejos2048',nf=new Intl.NumberFormat('es-ES');
+const $=i=>document.getElementById(i);
+// Entorno de pruebas: servidor y datos aparte (servidor/wrangler.toml). Con ?jugador=2 se abre otro jugador en el mismo navegador.
+const PRUEBAS=/^(localhost$|127\.|192\.168\.|10\.|juego-2048-pruebas\.)/.test(location.hostname),otroJ=PRUEBAS&&new URLSearchParams(location.search).get('jugador');
+const KEY='azulejos2048'+(otroJ?'-'+otroJ:''),nf=new Intl.NumberFormat('es-ES');
 /* Versión y novedades: al subir VERSION, la lista se muestra una vez a quien ya jugaba. La app de Android toma de aquí su versionName. */
-const VERSION='1.4.0';
-const NOVEDADES=[['Ranking','Compara tus récords con los de los demás jugadores, en el botón del podio. Hay una clasificación para cada modo y tamaño de tablero.'],
-  ['Tu nombre, a la vista','Aparece bajo el título y lo verán los demás en el ranking. Si no eliges uno, sales como «Jugador» y un número. Tócalo para cambiarlo.'],
-  ['Tú decides','A partir de ahora tus récords se envían al ranking. Si no quieres salir en él, toca tu nombre y elige «Salir del ranking».']];
-const SERVIDOR='https://juego-2048.eusebio-montero.workers.dev';   // dirección del servidor (carpeta servidor/), sin barra final. Vacía: el juego no tiene nombres ni ranking
+const VERSION='1.5.0';
+const NOVEDADES=[['Jugador contra jugador','Toca «VS», elige tablero y tiempo, y apúntate a la lista o reta a quien ya esté esperando. Si no hay nadie, juega contra el robot. Gana quien consiga más puntos.'],
+  ['Te avisamos','Mientras esperas rival puedes seguir con tu partida. Cuando alguien te rete, verás el aviso y decides si aceptas.'],
+  ['Cuidado con sus combos','Cada combo o cadena de tu rival estalla a un lado de tu tablero.']];
+const SERVIDOR='https://juego-2048.eusebio-montero.workers.dev';   // dirección del servidor (carpeta servidor/), sin barra final. Vacía: el juego no tiene nombres, ranking ni duelos
+const RED=PRUEBAS?location.origin:SERVIDOR;
 const META={3:512,4:2048,5:8192};                  // objetivo de cada tablero
 const meta=()=>avanzado||n>3?META[n]:256;           // sin huecos, el 3×3 no da para mucho más
 const ABRE=128;                                    // pone a la venta el primer hueco; cada vez que se dobla, otro
@@ -210,7 +251,7 @@ const premioHito=v=>v<ABRE?0:8*v/ABRE;              // 128: 8, 256: 16, 512: 32.
 const premioCombo=k=>k*(k-1)/2;                     // k uniones en una jugada: 2 dan 1, 3 dan 3, 4 dan 6...
 const premioCadena=k=>Math.max(0,k-3);               // eslabón k de una cadena: ×4 da 1, ×5 da 2... ×2 y ×3 no dan nada porque salen muy a menudo
 const {COLECCIONES,azulejo}=AZULEJOS;
-const enWeb=/(^|\.)github\.io$|^localhost$/.test(location.hostname),enApp=location.hostname==='appassets.androidplatform.net';
+const enWeb=PRUEBAS||/(^|\.)github\.io$/.test(location.hostname),enApp=location.hostname==='appassets.androidplatform.net';
 
 /* ---------- Estado ---------- */
 // juegos[n] = {st, hist:[st...], best}, con st = {t:fichas, s:puntos, w:objetivo ya celebrado,
@@ -219,33 +260,20 @@ const enWeb=/(^|\.)github\.io$|^localhost$/.test(location.hostname),enApp=locati
 // Ficha: {id,v,p}, con p = fila*n + columna. La fila n es la de las casillas extra.
 // Las que salieron de una unión en la última jugada llevan k, el eslabón de su cadena: unirlas en la siguiente da k+1.
 // Cada modo tiene sus propias partidas y récords. El básico es el 2048 clásico: sin monedas, huecos, duplicar ni romper, y deshacer es gratis.
-let avanzado=true,n=4,juegos={},basicos={},col='clasica',top_=4,visto=0,uid=1,mon=INICIO,compradas=[],vista=VERSION,g;   // vista: última versión cuyas novedades se han visto
+let avanzado=true,n=4,juegos={},basicos={},col='clasica',top_=4,visto=0,uid=1,mon=INICIO,compradas=[],vista=VERSION,g,duelo=null;   // vista: última versión cuyas novedades se han visto
 const libres=()=>COLECCIONES.filter(c=>top_>=c.pide).length;   // desbloqueadas jugando; las de pago no cuentan
 const tengo=c=>c.precio?compradas.includes(c.id):top_>=c.pide;
 
 /* ---------- Reglas ---------- */
-// Direcciones: 0 izquierda, 1 arriba, 2 derecha, 3 abajo.
+// El movimiento está en reglas.js, que también usa el servidor de los duelos.
 // Bajo el tablero hay una fila de n huecos. Llegar a 128, 256, 512... los pone a la venta, de derecha a izquierda.
 // Una vez abiertos son casillas normales: alargan su columna y forman fila entre ellos.
 const rompible=(st,t)=>t.v<mayor(st.t)||st.t.filter(o=>o.v===t.v).length>1;
 const mayor=ts=>Math.max(2,...ts.map(t=>t.v));
 const alcanzados=ts=>{const m=mayor(ts);return!avanzado||m<ABRE?0:Math.min(n,Math.log2(m/ABRE)+1)};
 const enVenta=st=>st.x<alcanzados(st.t);
-const casillas=x=>[...Array(n*n+n).keys()].filter(p=>p<n*n||p%n>=n-x);
-const lineas=(x,d)=>{const ls=Array.from({length:d%2?n:n+1},()=>[]);
-  for(const p of casillas(x))ls[d%2?p%n:Math.floor(p/n)].push(p);
-  return d>1?ls.map(l=>l.reverse()):ls};
-const at=(ts,p)=>ts.find(t=>t.p===p);
-const spawn=({t:ts,x})=>{const free=casillas(x).filter(p=>!at(ts,p));const t={id:uid++,v:Math.random()<.9?2:4,p:free[Math.random()*free.length|0]};ts.push(t);return t.id};
-const slide=({t:ts,x},d)=>{
-  const out=[],gone=[],made=[];let gain=0,moved=false;
-  for(const ps of lineas(x,d)){let k=0,last=null,previo=0;
-    for(const p of ps){const t=at(ts,p);if(!t)continue;
-      if(last&&last.v===t.v){                       // cada ficha se une una sola vez por jugada
-        const m={id:uid++,v:t.v*2,p:last.p,k:1+Math.max(previo,t.k|0)};out[out.length-1]=m;gone.push({...last},{...t,p:last.p});made.push(m.id);gain+=m.v;last=null;moved=true
-      }else{last={id:t.id,v:t.v,p:ps[k++]};previo=t.k|0;if(last.p!==t.p)moved=true;out.push(last)}}}
-  return{out,gone,made,gain,moved}};
-const stuck=st=>st.t.length===casillas(st.x).length&&![0,1,2,3].some(d=>slide(st,d).moved);
+const nuevoId=()=>uid++,casillas=x=>REGLAS.casillas(n,x),spawn=(st,azar)=>REGLAS.nace(n,st,nuevoId,azar),slide=(st,d)=>REGLAS.desliza(n,st,d,nuevoId);
+const stuck=st=>REGLAS.atascado(n,st);
 
 /* ---------- Pantalla ---------- */
 const grid=$('grid'),els=new Map(),MONEDA=$('mon').querySelector('svg').outerHTML;
@@ -295,14 +323,15 @@ const draw=(gone=[],made=[],fresh=[])=>{
   const clave=col+top_;
   if($('frieze').dataset.k!==clave){$('frieze').dataset.k=clave;$('frieze').innerHTML=[...Array(11).keys()].map(i=>2**(i+1)<=top_?azulejo(col,2**(i+1),false):'<span></span>').join('');
     $('frieze').setAttribute('aria-label',`Friso: tu mejor azulejo es ${top_}`)}
-  $('end').hidden=eligiendo||!(over||win);$('e4').hidden=win||sinDoble;$('e5').hidden=win||sinRomper;$('e1').disabled=!win&&sinUndo;$('e1').hidden=win&&!avanzado;$('e3').hidden=win||!enVenta(st);$('e3').disabled=precio(st.x)>mon;$('e3').textContent=`Abrir hueco (${precio(st.x)})`;
+  $('end').hidden=duelo||eligiendo||!(over||win);$('e4').hidden=win||sinDoble;$('e5').hidden=win||sinRomper;$('e1').disabled=!win&&sinUndo;$('e1').hidden=win&&!avanzado;$('e3').hidden=win||!enVenta(st);$('e3').disabled=precio(st.x)>mon;$('e3').textContent=`Abrir hueco (${precio(st.x)})`;
   if(win){$('et').textContent=`¡Has llegado a ${meta()}!`;$('ep').textContent=avanzado?`Es el objetivo del tablero de ${n}×${n}, pero la partida sigue. Ahora, a por el ${meta()*2}.`:`Partida completada con ${nf.format(st.s)} puntos.`;$('e1').textContent='Seguir jugando'}
   else if(over){$('et').textContent='No quedan jugadas';$('ep').textContent=`${nf.format(st.s)} puntos, con el ${max} como mejor azulejo.${avanzado?` Tienes ${nf.format(mon)} monedas.`:''}`;$('e1').textContent=cu>0?`Deshacer (${cu})`:'Deshacer'}
   if(eligiendo)for(const t of st.t){const rompe=eligiendo==='romper',p=rompe?pr:pd,fijo=rompe&&!rompible(st,t),b=document.createElement('button');
     b.className='px';b.disabled=p>mon||fijo;b.innerHTML=fijo?'':`<span class="precio">${MONEDA}${p}</span>`;
     b.setAttribute('aria-label',fijo?`El ${t.v} es tu mayor azulejo y no se rompe`:`${rompe?'Romper':'Duplicar'} el ${t.v} por ${p} monedas`);toque(b,()=>rompe?romper(t):duplica(t));els.get(t.id).append(b)}
+  if(duelo){duelo.parado=over;marca()}
   mira(gone.length,made.length);save();programa()};
-const data=()=>({ver:2,avanzado,n,col,mon,top:top_,visto,uid,compradas,vista,logros,logrosVistos,juegos,basicos});
+const data=()=>({ver:2,avanzado:duelo?duelo.antes.avanzado:avanzado,n:duelo?duelo.antes.n:n,col,mon,top:top_,visto,uid,compradas,vista,logros,logrosVistos,juegos,basicos});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data()))}catch{}};
 let aviso;const say=(m,ms=3500)=>{clearTimeout(aviso);$('msg').textContent=m;if(m)aviso=setTimeout(()=>$('msg').textContent='',ms)};
 
@@ -316,21 +345,33 @@ const apaga=()=>{cancelAnimationFrame(cuadro);cuadro=0;estallidos=[];lienzo.hidd
 const adelanta=()=>{const ya=performance.now();for(const e of estallidos)e.t0=Math.min(e.t0,ya)};
 const eslabon=ts=>Math.max(0,...ts.map(t=>t.k));     // el más largo de la jugada
 const rotulos=ts=>[ts.length>1&&`Combo ×${ts.length}`,eslabon(ts)>1&&`Cadena ×${eslabon(ts)}`].filter(Boolean);
-const explota=ts=>{
-  const final=rotulos(ts);if(!final.length)return;
-  for(const e of estallidos)e.textos=[];            // el rótulo nuevo sustituye a los de la jugada anterior
+const mide=()=>{                                    // ajusta el lienzo, que sobresale del tablero
   const G=grid.clientWidth,hueco=G*.016,lado=(G-hueco*(n+1))/n,b=$('board'),M=Math.round(lado*.8),W=b.clientWidth+2*M,H=b.clientHeight+2*M,d=Math.min(devicePixelRatio||1,2);
   if(lienzo.width!==Math.round(W*d)||lienzo.height!==Math.round(H*d)){lienzo.width=Math.round(W*d);lienzo.height=Math.round(H*d)}
   lienzo.style.cssText=`left:${-M}px;top:${-M}px;width:${W}px;height:${H}px`;
-  const ya=performance.now()+120,quieta=calma.matches;
+  return{hueco,lado,M,W,H,d}};
+const tonosDe=v=>{const{bg,ink}=COLECCIONES.find(c=>c.id===col).dibuja(Math.log2(v)-1);return[bg,'#ffc928',ink,'#fff']};
+const pedazos=(cuantos,lado,f,tonos)=>[...Array(cuantos).keys()].map(k=>({a:(k+Math.random()*.8)/cuantos*2*Math.PI,l:lado*f*(.65+Math.random()*.55),s:lado*(.09+Math.random()*.1)*Math.sqrt(f),g:(Math.random()-.5)*9,c:tonos[k%4]}));
+const enciende=()=>{lienzo.hidden=false;if(!cuadro)cuadro=requestAnimationFrame(pinta)};
+const explota=ts=>{
+  const final=rotulos(ts);if(!final.length)return;
+  for(const e of estallidos)if(!e.rival)e.textos=[];   // el rótulo nuevo sustituye a los de la jugada anterior
+  const{hueco,lado,M,W,H,d}=mide(),ya=performance.now()+120,quieta=calma.matches;
   [...ts].sort((a,b)=>a.v-b.v).forEach((t,orden)=>{
     const ultima=orden===ts.length-1,i=Math.max(orden,t.k-1);if(quieta&&!ultima)return;   // con movimiento reducido, solo el rótulo final
-    const f=Math.min(1+.32*i,2.6),{bg,ink}=COLECCIONES.find(c=>c.id===col).dibuja(Math.log2(t.v)-1),tonos=[bg,'#ffc928',ink,'#fff'];
+    const f=Math.min(1+.32*i,2.6);
     const x=M+grid.offsetLeft+hueco+(t.p%n)*(lado+hueco)+lado/2,y=M+grid.offsetTop+hueco+Math.floor(t.p/n)*(lado+hueco)+lado/2;
     const cuantos=quieta?0:Math.min(10+6*i,40);
     estallidos.push({id:t.id,i,f,x,y,lado,W,H,d,quieta,t0:ya+(quieta?0:orden*PAUSA),vida:ultima?1000:560+40*i,final:ultima,textos:ultima?final:orden?[`×${orden+1}`]:[],
-      trozos:[...Array(cuantos).keys()].map(k=>({a:(k+Math.random()*.8)/cuantos*2*Math.PI,l:lado*f*(.65+Math.random()*.55),s:lado*(.09+Math.random()*.1)*Math.sqrt(f),g:(Math.random()-.5)*9,c:tonos[k%4]}))})});
-  lienzo.hidden=false;if(!cuadro)cuadro=requestAnimationFrame(pinta)};
+      trozos:pedazos(cuantos,lado,f,tonosDe(t.v))})});
+  enciende()};
+// Combo o cadena del rival (u uniones, cadena k, azulejo v): estalla en el borde derecho, más pequeño y translúcido, y no mueve el tablero.
+const explotaRival=({u,k,v})=>{
+  for(const e of estallidos)if(e.rival)e.textos=[];
+  const{M,W,H,d}=mide(),i=Math.max(u,k)-1,f=Math.min(1+.2*i,1.8),lado=(W-2*M)*.13,quieta=calma.matches;
+  estallidos.push({rival:true,hecho:true,alfa:.55,i,f,x:W-M-lado*.5,y:M+(H-2*M)*(.2+.6*Math.random()),lado,W,H,M,d,quieta,t0:performance.now(),vida:1100,final:true,
+    textos:[u>1&&`Combo ×${u}`,k>1&&`Cadena ×${k}`].filter(Boolean),trozos:pedazos(quieta?0:Math.min(8+4*i,24),lado,f,tonosDe(v))});
+  enciende()};
 const golpe=e=>{if(e.quieta)return;                  // el azulejo salta y, desde la tercera unión, tiembla el tablero
   els.get(e.id)?.querySelector('svg').animate([{transform:'scale(1)'},{transform:`scale(${1+.1*e.f})`,offset:.3},{transform:'scale(1)'}],{duration:260,easing:'ease-out'});
   if(e.i>1){const p=Math.min(1+e.i,7);$('board').animate([[0,0],[-p,p/2],[p,-p/2],[-p/2,-p/3],[0,0]].map(([x,y])=>({transform:`translate(${x}px,${y}px)`})),{duration:220})}};
@@ -341,17 +382,17 @@ const pinta=()=>{
     if(!e.hecho){e.hecho=true;golpe(e)}
     const q=Math.min(a/(520+40*e.i),1),sale=1-(1-q)**3;cx.setTransform(e.d,0,0,e.d,0,0);
     if(!e.quieta&&q<1){
-      cx.globalAlpha=(1-q)**1.5;cx.strokeStyle='#ffc928';cx.lineWidth=e.lado*.13*e.f*(1-q);   // onda: estrella de ocho puntas
+      const alfa=e.alfa||1;cx.globalAlpha=alfa*(1-q)**1.5;cx.strokeStyle='#ffc928';cx.lineWidth=e.lado*.13*e.f*(1-q);   // onda: estrella de ocho puntas
       const R=e.lado*(.35+.6*e.f*sale);
       for(const giro of[0,Math.PI/4]){cx.save();cx.translate(e.x,e.y);cx.rotate(giro+q*.5);cx.strokeRect(-R*.71,-R*.71,R*1.42,R*1.42);cx.restore()}
-      cx.globalAlpha=Math.min(1,2.2*(1-q));cx.lineWidth=1.5;cx.strokeStyle='#12296e';
+      cx.globalAlpha=alfa*Math.min(1,2.2*(1-q));cx.lineWidth=1.5;cx.strokeStyle='#12296e';
       for(const t of e.trozos){const s=t.s*(1-q*.5),l=e.lado*.3+t.l*sale;cx.save();cx.translate(e.x+Math.cos(t.a)*l,e.y+Math.sin(t.a)*l+e.lado*.5*q*q);cx.rotate(t.a+t.g*q);
         cx.fillStyle=t.c;cx.fillRect(-s/2,-s/2,s,s);cx.strokeRect(-s/2,-s/2,s,s);cx.restore()}}}
   for(const e of estallidos){const a=ya-e.t0;if(a<0||!e.textos.length)continue;      // los rótulos, encima de todo
-    const q=a/e.vida,cuerpo=Math.min(e.lado*(e.final?.4:.36)*Math.sqrt(e.f),e.W*.12),crece=e.quieta?1:Math.min(1,.5+a/160);
+    const q=a/e.vida,cuerpo=e.rival?Math.max(15,e.lado*.42):Math.min(e.lado*(e.final?.4:.36)*Math.sqrt(e.f),e.W*.12),crece=e.quieta?1:Math.min(1,.5+a/160);
     cx.setTransform(e.d,0,0,e.d,0,0);cx.font=`${cuerpo}px Caprasimo,Georgia,serif`;cx.textAlign='center';cx.textBaseline='middle';cx.lineJoin='round';
-    const medio=Math.max(...e.textos.map(t=>cx.measureText(t).width))/2+e.lado*.8+8,x=Math.max(medio,Math.min(e.W-medio,e.x)),y=e.y-e.lado*(.5+(e.quieta?0:.35*q));
-    cx.globalAlpha=Math.min(1,(1-q)*4);cx.translate(x,y);cx.scale(crece,crece);cx.lineWidth=cuerpo*.28;cx.strokeStyle='#12296e';cx.fillStyle='#ffc928';
+    const medio=Math.max(...e.textos.map(t=>cx.measureText(t).width))/2+(e.M??e.lado*.8)+8,x=Math.max(medio,Math.min(e.W-medio,e.x)),y=e.y-e.lado*(.5+(e.quieta?0:.35*q));
+    cx.globalAlpha=(e.rival?.8:1)*Math.min(1,(1-q)*4);cx.translate(x,y);cx.scale(crece,crece);cx.lineWidth=cuerpo*.28;cx.strokeStyle='#12296e';cx.fillStyle='#ffc928';
     for(const pasa of['strokeText','fillText'])e.textos.forEach((t,j)=>cx[pasa](t,0,(j-e.textos.length+1)*cuerpo*1.05))}
   if(estallidos.length)cuadro=requestAnimationFrame(pinta);else apaga()};
 
@@ -361,15 +402,15 @@ const costeUndo=()=>{const u=g.hist.at(-1);return avanzado&&u&&u.id===g.st.id?DE
 const quieto=()=>document.querySelector('dialog[open]');
 let burbuja;const gana=t=>{clearTimeout(burbuja);$('gana').textContent=t;burbuja=setTimeout(()=>$('gana').textContent='',1400)};
 const move=d=>{
-  if(!$('end').hidden||quieto())return;
+  if(!$('end').hidden||quieto()||duelo&&!duelo.corre)return;
   const st=g.st,r=slide(st,d);if(eligiendo){eligiendo='';say('');if(!r.moved)return draw()}if(!r.moved)return;
   const a=mayor(st.t),b=mayor(r.out),hito=avanzado&&b>a?premioHito(b):0,uniones=r.out.filter(t=>r.made.includes(t.id)),cadena=eslabon(uniones),combo=avanzado?premioCombo(uniones.length)+premioCadena(cadena):0,cols=libres();
-  keep();g.st={...st,t:r.out,s:st.s+r.gain,m:hito+combo};mon+=hito+combo;g.best=Math.max(g.best,g.st.s);
-  adelanta();draw(r.gone,r.made,[spawn(g.st)]);explota(uniones);
+  if(!duelo)keep();g.st={...st,t:r.out,s:st.s+r.gain,m:hito+combo};mon+=hito+combo;g.best=Math.max(g.best,g.st.s);
+  adelanta();draw(r.gone,r.made,[spawn(g.st,duelo?REGLAS.sorteo(duelo.semilla,duelo.k+1):undefined)]);explota(uniones);if(duelo)manda(d);
   if(combo)gana(`${rotulos(uniones).join(' y ').replace(' y C',' y c')}: +${combo}`);
   const nueva=libres()>cols?` Nueva colección: ${COLECCIONES[libres()-1].nombre}.`:'';
   if(hito)say(`¡${b}! +${hito} monedas.${alcanzados(r.out)>alcanzados(st.t)?' Hay un hueco a la venta.':''}${nueva}`,6000);else if(nueva)say(nueva,6000)};
-const undo=()=>{const c=costeUndo();if(!g.hist.length||c>mon||quieto())return;
+const undo=()=>{if(duelo)return;const c=costeUndo();if(!g.hist.length||c>mon||quieto())return;
   eligiendo='';mon-=c;const u=g.hist.pop();g.st=u.id===g.st.id?{...u,u:1}:u;say('');gana('');draw()};
 const elige=q=>{eligiendo=eligiendo===q?'':q;say(eligiendo?`Toca el azulejo que quieres ${q}.`:'',8000);draw()};
 // Duplicar no da puntos ni monedas, pero el azulejo nuevo cuenta para huecos, colecciones y objetivo.
@@ -464,6 +505,7 @@ $('ayuda').onclick=()=>{
     ['Un consejo','Guarda el azulejo mayor en una esquina y ve uniendo los demás hacia él.'],
     ['Logros',`Hay ${TODOS.length}, en el botón de la copa. Valen para todos los tableros y no se pierden al deshacer.`],
     ...(conRed?[['Ranking','El botón del podio abre la clasificación de cada modo y tamaño, con el récord de todos los jugadores. Para cambiar tu nombre o salir del ranking, toca tu nombre, bajo el título.']]:[]),
+    ...(conRed?[['Duelos','Toca «VS» para jugar contra otra persona en modo básico, a 2, 4 u 8 minutos. Apúntate a la lista y sigue jugando hasta que te reten, o reta a quien ya espera. Si no hay nadie, tienes al robot. Los dos recibís los mismos azulejos, sin deshacer, y gana quien tenga más puntos al acabar el tiempo. Los duelos no cambian tus partidas ni tus récords.']]:[]),
     ['Cadenas','Une dos azulejos y, en la jugada siguiente, une el que ha salido con otro igual: 2 y 2, luego 4 y 4, luego 8 y 8... La cadena sube a ×2, ×3, ×4... y se corta en cuanto una jugada no la continúa.'],
     ['Básico y avanzado','El básico es el 2048 de siempre, con deshacer gratis. El avanzado añade monedas, huecos, duplicar y romper. Se cambia con el interruptor de arriba.'],
     ['Monedas','Se ganan en el avanzado, al llegar al 128, 256, 512... y con los combos: unir varios azulejos en una jugada, que estallan uno tras otro, o encadenar uniones en jugadas seguidas. Toca tus monedas para ver los precios.'],
@@ -476,7 +518,7 @@ const novedades=()=>{
   $('dn').showModal();$('dn').scrollTop=0};
 $('nov').onclick=()=>{$('da').close();novedades()};
 $('dn').addEventListener('close',()=>{vista=VERSION;save()});
-for(const[d,c]of[['dlg','cerrar'],['dg','cerrarg'],['dm','cerrarm'],['da','cerrara'],['dj','cerrarj'],['dr','cerrarr'],['dn','jugar']]){$(c).onclick=()=>$(d).close();$(d).onclick=e=>{if(e.target===$(d))$(d).close()}}
+for(const[d,c]of[['dlg','cerrar'],['dg','cerrarg'],['dm','cerrarm'],['da','cerrara'],['dj','cerrarj'],['dr','cerrarr'],['dv','cerrarv'],['df','cerrarf'],['dn','jugar']]){$(c).onclick=()=>$(d).close();$(d).onclick=e=>{if(e.target===$(d))$(d).close()}}
 
 /* ---------- Nombre de usuario y ranking ---------- */
 // El nombre y los récords son lo único que sale del dispositivo. Los datos del jugador van en su propia clave para no mezclarse con las partidas:
@@ -488,7 +530,7 @@ const guardaJ=j=>{try{localStorage.setItem(KEYJ,JSON.stringify(j));return true}c
 const claveNueva=()=>[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const pintaYo=()=>{const nombre=leeJ().nombre||'Jugador';$('yo').querySelector('span').textContent=nombre;$('yo').setAttribute('aria-label',`Tu nombre: ${nombre}. Cambiar`)};
 const llama=async(method,ruta,cuerpo,clave=leeJ().clave)=>{   // lanza un error si no hay conexión
-  const r=await fetch(SERVIDOR+ruta,{method,headers:{...(clave&&{Authorization:'Bearer '+clave}),...(cuerpo&&{'Content-Type':'application/json'})},body:cuerpo&&JSON.stringify(cuerpo),keepalive:method==='PUT',signal:AbortSignal.timeout?.(12000)});
+  const r=await fetch(RED+ruta,{method,headers:{...(clave&&{Authorization:'Bearer '+clave}),...(cuerpo&&{'Content-Type':'application/json'})},body:cuerpo&&JSON.stringify(cuerpo),keepalive:method==='PUT',signal:AbortSignal.timeout?.(12000)});
   return{ok:r.ok,...await r.json()}};
 const avisoJ=t=>$('ja').textContent=t;
 let borraJ=false,ocupadoJ=false,enviando=null;      // borrar pide un segundo toque; no se envían dos peticiones a la vez
@@ -502,7 +544,7 @@ const pideJ=async(method,clave,cuerpo)=>{
     avisoJ(d.error==='nombre'?`Ese nombre no vale: ${NOVALE[d.motivo]||'prueba con otro.'}`:d.motivo==='reservado'?'Ese nombre está reservado. Prueba con otro.':{ocupado:'Ese nombre ya está cogido. Prueba con otro.',espera:'Demasiados intentos seguidos. Espera un minuto.'}[d.error]||'El servidor no responde bien. Inténtalo más tarde.')
   }catch{avisoJ('No se ha podido conectar. Comprueba tu conexión e inténtalo otra vez.')}
   finally{ocupadoJ=false;$('jg').disabled=$('jb').disabled=false}};
-const abreJ=()=>{for(const i of['da','dr'])$(i).close();$('jn').value=leeJ().nombre||'';avisoJ('');pintaJ();$('dj').showModal();$('dj').scrollTop=0};
+const abreJ=()=>{for(const i of['da','dr','dv'])$(i).close();$('jn').value=leeJ().nombre||'';avisoJ('');pintaJ();$('dj').showModal();$('dj').scrollTop=0};
 $('jug').onclick=$('yo').onclick=$('rnom').onclick=abreJ;
 $('fj').onsubmit=async e=>{e.preventDefault();
   const nombre=$('jn').value.trim(),j=leeJ();
@@ -535,6 +577,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)sincroniza(
 
 let rmodo='a',rtam=4,rvez=0;
 const BANDERA='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 2H6.500V22H4ZM8 3H21L17.500 8L21 13H8Z"/></svg>';
+const bandera=(f,li)=>{const q=document.createElement('button');q.className='bandera';q.innerHTML=BANDERA;q.title='Denunciar nombre';q.setAttribute('aria-label',`Denunciar el nombre ${f.nombre}`);
+  q.onclick=async()=>{
+    if(!li.classList.contains('pide')){li.classList.add('pide');q.textContent='Denunciar nombre';return}
+    q.disabled=true;let r;try{r=await llama('POST','/denuncia',{id:f.id,nombre:f.nombre})}catch{}
+    q.disabled=false;q.textContent=r?.ok?'Denunciado':r?.error==='jugador'?'Solo si sales en el ranking':'No se ha podido';if(r?.ok)q.disabled=true};
+  return q};
 const pintaR=async()=>{
   const vez=++rvez,tabla=rmodo+rtam,mio=t=>$('rmio').textContent=t;
   for(const b of $('rmodo').children)b.setAttribute('aria-pressed',b.value===rmodo);for(const b of $('rtam').children)b.setAttribute('aria-pressed',b.value==rtam);
@@ -549,16 +597,131 @@ const pintaR=async()=>{
   $('rlista').append(...filas.map(f=>{
     const li=document.createElement('li'),[b,sp,st]=['b','span','strong'].map(t=>document.createElement(t)),soy=f.id===d.yo?.id;
     b.textContent=nf.format(f.puesto);sp.textContent=f.nombre;st.textContent=nf.format(f.puntos);li.append(b,sp,st);li.classList.toggle('soy',soy);
-    if(!soy&&!f.generico&&j.clave){const q=document.createElement('button');q.innerHTML=BANDERA;q.title='Denunciar nombre';q.setAttribute('aria-label',`Denunciar el nombre ${f.nombre}`);li.append(q);
-      q.onclick=async()=>{
-        if(!li.classList.contains('pide')){li.classList.add('pide');q.textContent='Denunciar nombre';return}
-        q.disabled=true;let r;try{r=await llama('POST','/denuncia',{id:f.id,nombre:f.nombre})}catch{}
-        q.disabled=false;q.textContent=r?.ok?'Denunciado':r?.error==='jugador'?'Solo si sales en el ranking':'No se ha podido';if(r?.ok)q.disabled=true}}
+    if(!soy&&!f.generico&&j.clave)li.append(bandera(f,li));
     return li}))};
 $('rank').onclick=()=>{rmodo=avanzado?'a':'b';rtam=n;$('dr').showModal();$('dr').scrollTop=0;pintaR()};
 for(const b of $('rmodo').children)b.onclick=()=>{rmodo=b.value;pintaR()};
 for(const b of $('rtam').children)b.onclick=()=>{rtam=+b.value;pintaR()};
-if(conRed){pintaYo();$('yo').hidden=$('rank').hidden=$('jug').hidden=false}
+if(conRed){pintaYo();$('yo').hidden=$('rank').hidden=$('jug').hidden=$('vs').hidden=false}
+
+/* ---------- Duelos ---------- */
+// La sala (servidor/src/arena.js) lleva la lista, los retos, el tiempo y los puntos. Aquí se juega al momento y se envía cada jugada.
+// duelo = {id, n, min, semilla, k:jugadas hechas, log:direcciones desde la jugada `desde`, fin, corre, rival, antes:{avanzado,n}}
+// La conexión solo se abre con la ventana de duelos abierta, mientras se espera rival o durante un duelo, y se recupera sola si se corta.
+const KEYD=KEY+'-duelo';                            // hasta cuándo dura el duelo en curso, por si se cierra el juego
+const leeD=()=>{try{return +localStorage.getItem(KEYD)||0}catch{return 0}},guardaD=t=>{try{t?localStorage.setItem(KEYD,t):localStorage.removeItem(KEYD)}catch{}};
+let sala=null,listo=false,miId=0,lista=[],espera=null,retado=null,reto=null,retoma=false,fallos=0,latido=0,vuelta=0,pulso=0,dn_=4,dmin=2;
+const tiempo=m=>m<1?`${m*60} s`:`${m} min`,modalidad=f=>`${f.n}×${f.n} · ${tiempo(f.min)}`;
+const quiere=()=>conRed&&($('dv').open||espera||retado||duelo||retoma);
+const dice=(tipo,m)=>{if(sala&&listo&&sala.readyState===1)sala.send(JSON.stringify({tipo,...m}))};
+const vmsg=t=>$('vmsg').textContent=t;
+const conecta=()=>{
+  clearTimeout(vuelta);vuelta=0;if(sala||!quiere())return;
+  const j=leeJ();if(j.fuera){retoma=false;return}
+  const clave=j.clave||claveNueva();if(!j.clave&&!guardaJ({...j,clave}))return vmsg('Este navegador no deja guardar datos, así que no se puede jugar contra otros.');
+  const ws=sala=new WebSocket(RED.replace(/^http/,'ws')+'/arena');listo=false;let respira=true;
+  const plazo=setTimeout(()=>ws.close(),12000);
+  ws.onopen=()=>ws.send(JSON.stringify({tipo:'hola',clave,duelo:duelo?.id}));
+  ws.onmessage=e=>{respira=true;if(e.data==='pong')return;const m=JSON.parse(e.data);if(m.tipo==='yo')clearTimeout(plazo);if(ws===sala)RECIBE[m.tipo]?.(m)};
+  ws.onclose=e=>{clearTimeout(plazo);clearInterval(ws.pulso);if(ws===sala)corta(e.code)};
+  ws.pulso=setInterval(()=>{if(ws.readyState!==1)return;if(!respira){ws.onclose({code:0});return ws.close()}respira=false;ws.send('ping')},20000)};
+const corta=codigo=>{
+  sala=null;listo=false;lista=[];
+  if(retado){retado=null;vmsg('Se ha cortado la conexión.')}
+  if(reto)cierraReto();
+  if(codigo===4001){espera=null;retoma=false;if(duelo)acaba();$('dv').close();say('Has abierto los duelos en otra ventana.',8000)}
+  else if(quiere()){fallos++;vuelta=setTimeout(conecta,Math.min(1000*2**(fallos-1),10000));if(fallos>1&&!duelo)vmsg('No se ha podido conectar. Lo intento otra vez...');if(duelo)say('Sin conexión. Puedes seguir jugando: lo enviaré cuando vuelva.',20000)}
+  pintaV()};
+const suelta=()=>{if(!quiere()){clearTimeout(vuelta);if(sala){const ws=sala;sala=null;listo=false;clearInterval(ws.pulso);ws.close()}}};   // ya no hace falta la conexión
+const reconecta=()=>{if(!document.hidden&&quiere()&&!sala){fallos=0;conecta()}};
+addEventListener('online',reconecta);document.addEventListener('visibilitychange',reconecta);
+
+const pintaV=()=>{
+  const{fuera,nombre}=leeJ(),mia=espera||{n:dn_,min:dmin},quieto=!!(espera||retado);
+  for(const[i,v]of[['vtam',mia.n],['vmin',mia.min]])for(const b of $(i).children){b.setAttribute('aria-pressed',b.value==v);b.disabled=quieto}
+  $('vs').classList.toggle('espera',!!espera);$('vs').setAttribute('aria-label',espera?'Jugador contra jugador: esperando rival':'Jugador contra jugador');
+  $('vesp').hidden=!!fuera;$('vesp').disabled=!listo;$('vesp').classList.toggle('dim',quieto);$('vesp').textContent=retado?'Cancelar el reto':espera?'Salir de la lista':'Esperar rival';
+  $('vnom').textContent=fuera?'Has salido del ranking y no tienes nombre. Para jugar contra otros, toca tu nombre, bajo el título, y elige uno.':`Los demás te ven como ${nombre||'«Jugador» y un número'}.`;
+  const otros=lista.filter(f=>f.id!==miId),clave=leeJ().clave;
+  $('vlista').replaceChildren(...otros.map(f=>{
+    const li=document.createElement('li'),sp=document.createElement('span'),b=document.createElement('b'),sm=document.createElement('small'),q=document.createElement('button');
+    b.textContent=f.nombre;sm.textContent=f.robot?'Juega a lo que elijas arriba':modalidad(f);sp.append(b,sm);q.className='retar';q.textContent=retado?.id===f.id?'Retado':f.robot?'Jugar':'Retar';q.disabled=!!retado;q.setAttribute('aria-label',f.robot?'Jugar contra el robot':`Retar a ${f.nombre}, ${f.n} por ${f.n}, ${tiempo(f.min)}`);
+    q.onclick=()=>{retado={id:f.id,nombre:f.nombre,reloj:setTimeout(()=>{dice('cancela');noReto(`${f.nombre} no ha contestado.`)},35000)};if(!f.robot)vmsg(`Esperando a que ${f.nombre} acepte...`);dice('reta',{id:f.id,n:f.n||dn_,min:f.min||dmin});pintaV()};
+    li.append(sp,...(f.generico||!clave?[]:[bandera(f,li)]),q);return li}));
+  if(!otros.some(f=>!f.robot)){const li=document.createElement('li');li.textContent=fuera?'':listo?'Ahora mismo no espera nadie. Apúntate y te avisaremos, o juega contra el robot.':'Conectando...';$('vlista').prepend(li)}};
+const noReto=t=>{clearTimeout(retado?.reloj);retado=null;if(t)vmsg(t);pintaV()};
+const abreV=()=>{$('dr').close();$('da').close();vmsg(espera?`Estás en la lista: ${modalidad(espera)}. Puedes cerrar esta ventana y seguir jugando.`:'');if(!$('dv').open)$('dv').showModal();$('dv').scrollTop=0;pintaV();fallos=0;conecta()};
+if(PRUEBAS){$('vmin').insertAdjacentHTML('afterbegin','<button value=".5">30 s</button>');document.body.insertAdjacentHTML('beforeend',`<div id="marca-pruebas">PRUEBAS${otroJ?' · jugador '+otroJ.replace(/\W/g,''):''}</div>`)}
+for(const b of $('vtam').children)b.onclick=()=>{dn_=+b.value;pintaV()};
+for(const b of $('vmin').children)b.onclick=()=>{dmin=+b.value;pintaV()};
+$('vs').onclick=abreV;                              // sin toque(): abriría al levantar el dedo, y el click que llega después caería en el fondo de la ventana y la cerraría
+$('dv').addEventListener('close',()=>{if(retado){dice('cancela');noReto()}suelta()});
+$('vesp').onclick=()=>{
+  if(retado){dice('cancela');return noReto('Reto cancelado.')}
+  if(espera){espera=null;dice('noespera');vmsg('');return pintaV()}
+  espera={n:dn_,min:dmin};dice('espera',espera);vmsg(`Estás en la lista: ${modalidad(espera)}. Puedes cerrar esta ventana y seguir jugando: te avisaremos cuando te reten.`);pintaV()};
+
+/* El aviso de un reto. Cerrarlo sin contestar es decir que no; a los 30 segundos se entiende que no hay nadie. */
+const cierraReto=()=>{clearInterval(reto?.reloj);reto=null;document.title='2048 en azulejos';$('dq').close()};
+$('qsi').onclick=()=>{dice('acepta');cierraReto()};
+$('qno').onclick=()=>$('dq').close();
+$('dq').addEventListener('close',()=>{if(reto){dice('rechaza');cierraReto();say('Sigues en la lista. Para salir, toca «VS».',5000)}});
+
+/* El duelo en la pantalla de juego */
+const marca=()=>{const s=g.st.s,r=duelo.rival;
+  $('mp').textContent=nf.format(s);$('rp').textContent=nf.format(r.s);$('rn').textContent=(r.red===false?'Sin red: ':r.parado?'Sin jugadas: ':'')+r.nombre;
+  $('ventaja').firstChild.style.width=(s+r.s?s/(s+r.s)*100:50)+'%';
+  if(duelo.parado&&duelo.corre)say(r.parado?'':'Te has quedado sin jugadas. Tus puntos cuentan: queda ver qué hace tu rival.',600000)};
+const manda=d=>{duelo.k++;duelo.log+=d;dice('j',{i:duelo.k-1,d:String(d)})};
+const mandaDesde=k=>{const r=duelo.log.slice(k-duelo.desde);if(k>=duelo.desde&&r)dice('j',{i:k,d:r})};
+const cronometro=()=>{
+  const q=duelo.fin-performance.now(),total=duelo.min*60000,falta=Math.ceil((q-total)/1000);
+  $('cuenta').hidden=q<=total;$('cuenta').textContent=falta;
+  const s=Math.max(0,Math.ceil(Math.min(q,total)/1000));$('reloj').textContent=`${s/60|0}:${String(s%60).padStart(2,'0')}`;$('reloj').classList.toggle('fin',s<=10);
+  if(q>0)duelo.corre=q<=total;
+  else if(duelo.corre||!duelo.cerrado){duelo.corre=false;duelo.cerrado=true;say('¡Tiempo! Contando los puntos...',20000)}
+  if(q<-20000)RECIBE.sinduelo()};
+const ponTablero=m=>{duelo.k=duelo.desde=m.yo.k;duelo.log='';g={st:{t:m.yo.t.map(t=>({...t,id:uid++})),s:m.yo.s,w:true,x:0,m:0,d:0,r:0,u:1,id:uid++},hist:[],best:0};tablero();draw()};
+const entraDuelo=m=>{
+  for(const d of document.querySelectorAll('dialog[open]'))if(d!==$('dq'))d.close();
+  eligiendo='';say('');
+  const antes=duelo?duelo.antes:{avanzado,n};clearInterval(pulso);
+  duelo={id:m.id,n:m.n,min:m.min,semilla:m.semilla,rival:m.rival,antes,fin:performance.now()+m.queda,corre:false};
+  avanzado=false;n=m.n;$('in').classList.add('duelo');$('marcador').hidden=$('rendirse').hidden=false;
+  rinde=false;$('rendirse').textContent='Abandonar';guardaD(Date.now()+m.queda);ponTablero(m);cronometro();pulso=setInterval(cronometro,200)};
+const acaba=()=>{                                   // vuelve a la partida que había antes
+  clearInterval(pulso);guardaD(0);const{antes}=duelo;duelo=null;avanzado=antes.avanzado;
+  $('in').classList.remove('duelo');$('marcador').hidden=$('rendirse').hidden=$('cuenta').hidden=true;say('');usa(antes.n)};
+let rinde=false;
+$('rendirse').onclick=()=>{if(!rinde){rinde=true;$('rendirse').textContent='Toca otra vez para abandonar';setTimeout(()=>{rinde=false;$('rendirse').textContent='Abandonar'},4000);return}
+  if(sala&&listo)dice('abandona');else{acaba();suelta();say('Has dejado el duelo.')}};
+$('fotro').onclick=()=>{$('df').close();abreV()};
+const resultado=(titulo,texto,yo,rival,nombre,gana)=>{
+  $('dft').textContent=titulo;$('fp').textContent=texto;const[a,b]=$('fpuntos').children;
+  a.lastChild.textContent=nf.format(yo);b.firstChild.textContent=nombre;b.lastChild.textContent=nf.format(rival);a.classList.toggle('gana',gana===1);b.classList.toggle('gana',gana===-1);
+  $('df').showModal()};
+
+const RECIBE={
+  yo(m){miId=m.id;listo=true;fallos=0;const j=leeJ();if(j.nombre!==m.nombre)guardaJ({...j,nombre:m.nombre});
+    if(duelo)say('');else vmsg(espera?$('vmsg').textContent:'');if(espera)dice('espera',espera);pintaV()},
+  lista(m){lista=m.lista;if(retoma&&!duelo){retoma=false;guardaD(0);suelta()}if($('dv').open&&!$('vlista').querySelector('.pide'))pintaV()},
+  reto(m){if(duelo||!espera){dice('rechaza');return}
+    let s=30;reto={reloj:setInterval(()=>{if(--s>0)return $('qseg').textContent=s;dice('rechaza',{solo:true});espera=null;cierraReto();vmsg('');pintaV();say('Te han retado y no has contestado, así que has salido de la lista.',15000)},1000)};
+    $('qseg').textContent=s;$('qp').textContent=`${m.nombre} quiere enfrentarse contigo. Tablero de ${m.n}×${m.n}, modo básico, ${m.min<1?m.min*60+' segundos':m.min+' minutos'}.`;
+    document.title='¡Te retan! · 2048';$('dq').showModal();try{navigator.vibrate?.([120,80,120])}catch{}},
+  retofuera(){if(reto){cierraReto();say('El rival ha retirado el reto. Sigues en la lista.',6000)}},
+  rechazado(m){if(retado)noReto({no:`${retado.nombre} ha dicho que ahora no.`,ausente:`${retado.nombre} no ha contestado.`}[m.motivo]||`${retado.nombre} ya no está disponible.`)},
+  duelo(m){clearTimeout(retado?.reloj);retado=espera=null;retoma=false;if(reto)cierraReto();
+    if(duelo?.id!==m.id)entraDuelo(m);
+    else{duelo.rival=m.rival;duelo.fin=performance.now()+m.queda;if(m.corrige||m.yo.k>duelo.k||m.yo.k<duelo.desde)ponTablero(m);else{mandaDesde(m.yo.k);marca()}}
+    pintaV()},
+  desde(m){if(duelo)mandaDesde(m.k)},
+  rival({tipo,u,k,v,...m}){if(!duelo)return;Object.assign(duelo.rival,m);marca();if(v)explotaRival({u,k,v})},
+  final(m){retoma=false;if(duelo)acaba();guardaD(0);
+    const porque={abandono:m.gana>0?`${m.nombre} ha abandonado.`:'Has abandonado el duelo.',parados:'Ninguno de los dos tenía más jugadas.',tiempo:'Se ha acabado el tiempo.'}[m.motivo];
+    resultado(m.gana>0?'¡Has ganado!':m.gana<0?`Gana ${m.nombre}`:'¡Empate!',porque,m.yo,m.rival,m.nombre,m.gana);pintaV();suelta()},
+  sinduelo(){if(!duelo)return;const s=g.st.s,r=duelo.rival;acaba();resultado('Duelo sin resultado','Se ha perdido la conexión con el servidor y no se ha podido saber quién ha ganado.',s,r.s,r.nombre,0);suelta()},
+  error(m){if(m.error==='espera')vmsg('Demasiados intentos seguidos. Espera un minuto.')}};
 
 /* ---------- Teclado y gestos ---------- */
 const KEYS={ArrowLeft:0,ArrowUp:1,ArrowRight:2,ArrowDown:3,a:0,w:1,d:2,s:3};
@@ -581,7 +744,7 @@ addEventListener('appinstalled',()=>{$('inst').hidden=$('inst2').hidden=true;say
 $('inst').onclick=$('inst2').onclick=async()=>{if(!pide)return;const p=pide;pide=null;$('da').close();$('inst').hidden=$('inst2').hidden=true;try{await p.prompt()}catch{}};
 // La copia de Claude no lleva privacidad.html y abre la de la web en otra pestaña.
 if(enWeb||enApp){for(const a of[$('priv'),$('jp')]){a.href='privacidad.html';a.removeAttribute('target')}}
-if(enWeb){navigator.serviceWorker?.register('sw.js').catch(()=>{})}
+if(enWeb&&!PRUEBAS){navigator.serviceWorker?.register('sw.js').catch(()=>{})}
 // En la app de Android, el enlace abre la ficha de Google Play, que ofrece «Actualizar» si hay una versión nueva.
 if(enApp)$('act').hidden=false;
 
@@ -601,6 +764,7 @@ const start=d=>{if(started)return;started=true;
   usa(META[d?.n]?d.n:4);
   if(vista!==VERSION)novedades();
   callado=false;
+  if(conRed&&leeD()>Date.now()){retoma=true;conecta()}   // se cerró el juego con un duelo en marcha
   if(!d)say('Desliza o usa las flechas para unir azulejos iguales.',7000)};
 const hot=window.claude?.hot;hot?.snapshot?.(data);
 if(hot?.ready)hot.ready(start);else start(hot?.data);
