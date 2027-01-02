@@ -25,7 +25,7 @@ const CORS = {
   'Access-Control-Allow-Headers': 'Authorization, Content-Type',
   'Access-Control-Max-Age': '86400',
 };
-const RESERVADOS = ['admin', 'administrador', 'moderador', 'soporte', 'eusebiomontero'];
+const RESERVADOS = ['robot', 'admin', 'administrador', 'moderador', 'soporte', 'eusebiomontero'];
 const LETRA = 'A-Za-z0-9À-ÖØ-öø-ÿ';
 const VALIDO = new RegExp(`^[${LETRA}]([ _-]?[${LETRA}])*$`);
 

@@ -233,7 +233,7 @@ const PRUEBAS=/^(localhost$|127\.|192\.168\.|10\.|juego-2048-pruebas\.)/.test(lo
 const KEY='azulejos2048'+(otroJ?'-'+otroJ:''),nf=new Intl.NumberFormat('es-ES');
 /* Versión y novedades: al subir VERSION, la lista se muestra una vez a quien ya jugaba. La app de Android toma de aquí su versionName. */
 const VERSION='1.5.0';
-const NOVEDADES=[['Jugador contra jugador','Toca «VS», elige tablero y tiempo, y apúntate a la lista o reta a quien ya esté esperando. Gana quien consiga más puntos.'],
+const NOVEDADES=[['Jugador contra jugador','Toca «VS», elige tablero y tiempo, y apúntate a la lista o reta a quien ya esté esperando. Si no hay nadie, juega contra el robot. Gana quien consiga más puntos.'],
   ['Te avisamos','Mientras esperas rival puedes seguir con tu partida. Cuando alguien te rete, verás el aviso y decides si aceptas.'],
   ['Cuidado con sus combos','Cada combo o cadena de tu rival estalla a un lado de tu tablero.']];
 const SERVIDOR='https://juego-2048.eusebio-montero.workers.dev';   // dirección del servidor (carpeta servidor/), sin barra final. Vacía: el juego no tiene nombres, ranking ni duelos
@@ -505,7 +505,7 @@ $('ayuda').onclick=()=>{
     ['Un consejo','Guarda el azulejo mayor en una esquina y ve uniendo los demás hacia él.'],
     ['Logros',`Hay ${TODOS.length}, en el botón de la copa. Valen para todos los tableros y no se pierden al deshacer.`],
     ...(conRed?[['Ranking','El botón del podio abre la clasificación de cada modo y tamaño, con el récord de todos los jugadores. Para cambiar tu nombre o salir del ranking, toca tu nombre, bajo el título.']]:[]),
-    ...(conRed?[['Duelos','Toca «VS» para jugar contra otra persona en modo básico, a 2, 4 u 8 minutos. Apúntate a la lista y sigue jugando hasta que te reten, o reta a quien ya espera. Los dos recibís los mismos azulejos, sin deshacer, y gana quien tenga más puntos al acabar el tiempo. Los duelos no cambian tus partidas ni tus récords.']]:[]),
+    ...(conRed?[['Duelos','Toca «VS» para jugar contra otra persona en modo básico, a 2, 4 u 8 minutos. Apúntate a la lista y sigue jugando hasta que te reten, o reta a quien ya espera. Si no hay nadie, tienes al robot. Los dos recibís los mismos azulejos, sin deshacer, y gana quien tenga más puntos al acabar el tiempo. Los duelos no cambian tus partidas ni tus récords.']]:[]),
     ['Cadenas','Une dos azulejos y, en la jugada siguiente, une el que ha salido con otro igual: 2 y 2, luego 4 y 4, luego 8 y 8... La cadena sube a ×2, ×3, ×4... y se corta en cuanto una jugada no la continúa.'],
     ['Básico y avanzado','El básico es el 2048 de siempre, con deshacer gratis. El avanzado añade monedas, huecos, duplicar y romper. Se cambia con el interruptor de arriba.'],
     ['Monedas','Se ganan en el avanzado, al llegar al 128, 256, 512... y con los combos: unir varios azulejos en una jugada, que estallan uno tras otro, o encadenar uniones en jugadas seguidas. Toca tus monedas para ver los precios.'],
@@ -645,10 +645,10 @@ const pintaV=()=>{
   const otros=lista.filter(f=>f.id!==miId),clave=leeJ().clave;
   $('vlista').replaceChildren(...otros.map(f=>{
     const li=document.createElement('li'),sp=document.createElement('span'),b=document.createElement('b'),sm=document.createElement('small'),q=document.createElement('button');
-    b.textContent=f.nombre;sm.textContent=modalidad(f);sp.append(b,sm);q.className='retar';q.textContent=retado?.id===f.id?'Retado':'Retar';q.disabled=!!retado;q.setAttribute('aria-label',`Retar a ${f.nombre}, ${f.n} por ${f.n}, ${tiempo(f.min)}`);
-    q.onclick=()=>{retado={id:f.id,nombre:f.nombre,reloj:setTimeout(()=>{dice('cancela');noReto(`${f.nombre} no ha contestado.`)},35000)};vmsg(`Esperando a que ${f.nombre} acepte...`);dice('reta',{id:f.id,n:f.n,min:f.min});pintaV()};
+    b.textContent=f.nombre;sm.textContent=f.robot?'Juega a lo que elijas arriba':modalidad(f);sp.append(b,sm);q.className='retar';q.textContent=retado?.id===f.id?'Retado':f.robot?'Jugar':'Retar';q.disabled=!!retado;q.setAttribute('aria-label',f.robot?'Jugar contra el robot':`Retar a ${f.nombre}, ${f.n} por ${f.n}, ${tiempo(f.min)}`);
+    q.onclick=()=>{retado={id:f.id,nombre:f.nombre,reloj:setTimeout(()=>{dice('cancela');noReto(`${f.nombre} no ha contestado.`)},35000)};if(!f.robot)vmsg(`Esperando a que ${f.nombre} acepte...`);dice('reta',{id:f.id,n:f.n||dn_,min:f.min||dmin});pintaV()};
     li.append(sp,...(f.generico||!clave?[]:[bandera(f,li)]),q);return li}));
-  if(!otros.length){const li=document.createElement('li');li.textContent=fuera?'':listo?'Ahora mismo no espera nadie. Apúntate tú y te avisaremos.':'Conectando...';$('vlista').append(li)}};
+  if(!otros.some(f=>!f.robot)){const li=document.createElement('li');li.textContent=fuera?'':listo?'Ahora mismo no espera nadie. Apúntate y te avisaremos, o juega contra el robot.':'Conectando...';$('vlista').prepend(li)}};
 const noReto=t=>{clearTimeout(retado?.reloj);retado=null;if(t)vmsg(t);pintaV()};
 const abreV=()=>{$('dr').close();$('da').close();vmsg(espera?`Estás en la lista: ${modalidad(espera)}. Puedes cerrar esta ventana y seguir jugando.`:'');if(!$('dv').open)$('dv').showModal();$('dv').scrollTop=0;pintaV();fallos=0;conecta()};
 if(PRUEBAS){$('vmin').insertAdjacentHTML('afterbegin','<button value=".5">30 s</button>');document.body.insertAdjacentHTML('beforeend',`<div id="marca-pruebas">PRUEBAS${otroJ?' · jugador '+otroJ.replace(/\W/g,''):''}</div>`)}

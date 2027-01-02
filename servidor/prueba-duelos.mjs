@@ -108,8 +108,9 @@ try {
   perdido.envia('constructor'); perdido.envia('j', { i: 0, d: '0' }); perdido.envia('acepta'); await perdido.llega('retofuera');
   perdido.ws.send('{'); assert.equal(await perdido.cerrada, 1008);
 
-  // El robot: acepta retos y reta a quien espera
-  vuelve.envia('reta', { id: 0 }); await vuelve.llega('duelo'); await vuelve.llega('rival', m => m.s > 0); vuelve.envia('abandona'); await vuelve.llega('final');
-  vuelve.envia('espera', { n: 5, min: 2 }); assert.equal((await vuelve.llega('reto')).nombre, 'Robot de pruebas'); vuelve.envia('acepta'); assert.equal((await vuelve.llega('duelo')).n, 5);
+  // El robot: acepta retos con el tablero y el tiempo pedidos, y en pruebas reta a quien espera
+  vuelve.envia('reta', { id: 0, n: 4, min: 99 }); vuelve.envia('reta', { id: 0, n: 3, min: 4 });
+  assert.deepEqual(await vuelve.llega('duelo').then(d => [d.n, d.min, d.rival.nombre]), [3, 4, 'Robot']); await vuelve.llega('rival', m => m.s > 0); vuelve.envia('abandona'); await vuelve.llega('final');
+  vuelve.envia('espera', { n: 5, min: 2 }); assert.equal((await vuelve.llega('reto')).nombre, 'Robot'); vuelve.envia('acepta'); assert.equal((await vuelve.llega('duelo')).n, 5);
   console.log('Duelos: todo correcto');
 } finally { for (const ws of abiertas) ws.close(); await w.dispose(); rmSync(datos, { recursive: true, force: true }); }

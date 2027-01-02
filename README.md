@@ -24,12 +24,12 @@ Una versión del juego 2048 en la que cada número es un azulejo pintado distint
 - **Logros.** Hay 18, en el botón de la copa: 12 para los dos modos y 6 para el avanzado. Se guardan en el dispositivo, no se pierden al deshacer y no dan monedas.
 
 - **Ranking.** El botón del podio muestra los 50 mejores récords de cada modo y tamaño de tablero, y tu puesto. Los récords se envían solos cuando hay conexión; el juego avisa antes del primer envío y se puede salir del ranking en cualquier momento.
-- **Duelos.** El botón «VS» abre la lista de quienes quieren jugar. Puedes apuntarte con un tablero (3×3, 4×4 o 5×5) y un tiempo (2, 4 u 8 minutos) y seguir con tu partida hasta que alguien te rete, o retar a quien ya espera. Si se acepta, los dos juegan a la vez en modo básico, con los mismos azulejos y sin deshacer. Gana quien tenga más puntos al acabar el tiempo; si los dos se quedan sin jugadas, el duelo acaba antes. Quien abandona pierde. Los combos y cadenas del rival estallan, más pequeños y translúcidos, a la derecha de tu tablero. Los duelos no cambian tus partidas ni tus récords.
+- **Duelos.** El botón «VS» abre la lista de quienes quieren jugar. Puedes apuntarte con un tablero (3×3, 4×4 o 5×5) y un tiempo (2, 4 u 8 minutos) y seguir con tu partida hasta que alguien te rete, o retar a quien ya espera. Si no hay nadie, el robot siempre está disponible para el tablero y el tiempo que elijas. Si se acepta, los dos juegan a la vez en modo básico, con los mismos azulejos y sin deshacer. Gana quien tenga más puntos al acabar el tiempo; si los dos se quedan sin jugadas, el duelo acaba antes. Quien abandona pierde. Los combos y cadenas del rival estallan, más pequeños y translúcidos, a la derecha de tu tablero. Los duelos no cambian tus partidas ni tus récords.
 - **Nombre de usuario.** Aparece bajo el título, y tocándolo se cambia. Quien no elige uno sale como «Jugador» y un número. Un nombre válido:
   - tiene de 3 a 15 caracteres, con al menos 3 letras o números;
   - usa solo letras (también con tilde y «ñ») y números, separados por un espacio, un guion o un guion bajo, nunca seguidos ni al principio o al final;
   - es único, sin distinguir mayúsculas, tildes ni separadores;
-  - no está reservado («admin», «soporte»...) ni imita los genéricos («Jugador 12»);
+  - no está reservado («admin», «soporte», «robot»...) ni imita los genéricos («Jugador 12»);
   - no es ofensivo, tampoco disimulado con números. Los que se cuelen se pueden denunciar en el ranking: con tres denuncias de jugadores distintos, el nombre pasa a ser el genérico.
 
 Se puede instalar en el móvil y jugar sin conexión. Todo se guarda en el navegador de cada dispositivo, salvo el nombre y los récords del ranking, que están también en el servidor. El botón «?» abre la ayuda, con la guía, la privacidad y las novedades. En la app de Android también lleva a su ficha de Google Play para buscar actualizaciones.
@@ -56,7 +56,7 @@ Hay tres formas, y ninguna toca la web, el servidor ni los datos publicados:
 
 Las dos primeras llevan la etiqueta roja «PRUEBAS» y añaden ayudas para los duelos:
 
-- El «Robot de pruebas» siempre está en la lista, y reta a quien lleve 5 segundos esperando. Así puedes probar un duelo sin nadie más.
+- El robot, además de estar en la lista, reta a quien lleve 5 segundos esperando. Así puedes probar sin nadie más cómo llega un reto.
 - Con `?jugador=2` al final de la dirección se abre otro jugador en el mismo navegador: dos pestañas pueden jugar entre sí.
 - Hay duelos de 30 segundos.
 
@@ -66,7 +66,7 @@ Al fusionar en `main` se publican a la vez la web y el servidor. La app de Andro
 
 `servidor/wrangler.toml` lleva el identificador de la base de datos D1, y `SERVIDOR`, en `index.html`, la dirección del Worker. Si `SERVIDOR` está vacío, el juego no muestra el nombre, el ranking ni los duelos. Las tablas se crean solas. Las palabras prohibidas están en `servidor/src/palabras.js`. Las puntuaciones imposibles se descartan, pero una inventada y creíble no se puede detectar: hay que borrarla a mano de la tabla `puntuaciones`.
 
-Los duelos están en `servidor/src/arena.js`. El juego envía solo las direcciones de cada jugada y el servidor repite la partida, así que los puntos de un duelo no se pueden inventar. Si se corta la conexión, el duelo sigue y las jugadas pendientes se envían al volver.
+Los duelos están en `servidor/src/arena.js`, y cómo juega el robot, en `servidor/src/robot.js`. El juego envía solo las direcciones de cada jugada y el servidor repite la partida, así que los puntos de un duelo no se pueden inventar. Si se corta la conexión, el duelo sigue y las jugadas pendientes se envían al volver.
 
 Cloudflare lo publica al cambiar `main`, con el repositorio conectado al Worker `juego-2048` y `servidor` como directorio raíz.
 

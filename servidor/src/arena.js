@@ -1,6 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import '../../reglas.js';
 import { asegura, GENERICO, huella, prepara, unico } from './jugadores.js';
+import { elige, piensa } from './robot.js';
 
 // Duelos: la lista de quienes esperan rival, los retos y las partidas en curso. Todo pasa por una única sala.
 // Cada jugador mantiene una conexión (WebSocket) y se hablan con mensajes JSON {tipo, ...}:
@@ -17,7 +18,7 @@ const GRACIA = 1500;                            // margen para que lleguen las �
 const RECUERDO = 120_000;                       // lo que se guarda un resultado, por si alguien estaba sin conexión
 const CALLADO = 100_000;                        // sin señales de vida este tiempo, deja de salir en la lista
 const MAXIMO = 1000;                            // conexiones a la vez
-const ROBOT = { id: 0, nombre: 'Robot de pruebas' };   // solo en el entorno de pruebas
+const ROBOT = { id: 0, nombre: 'Robot' };       // siempre está en la lista y juega con el tablero y el tiempo que se le pidan
 const cero = () => 0;
 
 export class Arena extends DurableObject {
@@ -26,7 +27,10 @@ export class Arena extends DurableObject {
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));   // no despierta a la sala
     this.duelos = new Map();
     this.relojes = new Map();                   // duelos con cambios sin guardar
-    ctx.blockConcurrencyWhile(async () => { for (const d of (await ctx.storage.list({ prefix: 'd:' })).values()) this.duelos.set(d.id, d); });
+    ctx.blockConcurrencyWhile(async () => { for (const d of (await ctx.storage.list({ prefix: 'd:' })).values()) {
+      this.duelos.set(d.id, d);
+      if (!d.acabado && d.j.some(j => j.id === ROBOT.id)) this.mueveRobot(d, piensa());   // sigue donde estaba si la sala se reinicia
+    } });
   }
 
   fetch(req) {
@@ -85,6 +89,7 @@ export class Arena extends DurableObject {
   }
 
   /* ---------- Lista y retos ---------- */
+  vale(n, min) { return [3, 4, 5].includes(n) && (this.env.PRUEBAS ? [.1, .5, 2, 4, 8] : [2, 4, 8]).includes(min); }
   libre(yo) { return yo.duelo === undefined && yo.reta === undefined && yo.de === undefined; }
   lista() {
     const ya = Date.now(), lista = [];
@@ -93,8 +98,7 @@ export class Arena extends DurableObject {
       if (!espera || !this.libre(yo) || ya - Math.max(desde, this.ctx.getWebSocketAutoResponseTimestamp(w)?.getTime() ?? 0) > CALLADO) continue;
       lista.push({ id, nombre, ...espera, generico: GENERICO.test(unico(nombre)) });
     }
-    if (this.env.PRUEBAS) lista.push({ ...ROBOT, n: 4, min: 2, generico: true });
-    return { tipo: 'lista', lista: lista.slice(0, 50) };
+    return { tipo: 'lista', lista: [...lista.slice(0, 50), { ...ROBOT, robot: true, generico: true }] };
   }
   publica() { const l = this.lista(); for (const w of this.conectados()) if (this.lee(w).duelo === undefined) this.envia(w, l); }
 
@@ -184,17 +188,16 @@ export class Arena extends DurableObject {
     await this.alarma();
   }
 
-  /* ---------- Robot del entorno de pruebas ---------- */
+  /* ---------- El robot ---------- */
   mueveRobot(d, en) {
     setTimeout(async () => {
       const yo = d.j.find(j => j.id === ROBOT.id);
       if (d.acabado || yo.parado || Date.now() > d.fin) return;
-      const mejor = [3, 0, 2, 1].map(c => [c, desliza(d.n, { t: yo.t, x: 0 }, c, cero)]).filter(([, r]) => r.moved).sort((a, b) => b[1].gain - a[1].gain)[0];
-      await this.aplica(d, yo, [mejor[0]]);
-      this.mueveRobot(d, 450 + Math.random() * 500);
+      await this.aplica(d, yo, [elige(d.n, yo.t)]);
+      this.mueveRobot(d, piensa());
     }, en);
   }
-  robotReta(ws, n, min) {                       // reta a quien lleve unos segundos esperando sin que nadie lo haga
+  robotReta(ws, n, min) {                       // solo en el entorno de pruebas: reta a quien lleve unos segundos esperando sin que nadie lo haga
     setTimeout(() => {
       const yo = this.lee(ws);
       if (ws.readyState !== 1 || yo.id === undefined || yo.espera?.n !== n || yo.espera.min !== min || !this.libre(yo)) return;
@@ -207,7 +210,7 @@ export class Arena extends DurableObject {
 
 const ACCIONES = {
   espera(ws, yo, { n, min }) {
-    if (![3, 4, 5].includes(n) || !(this.env.PRUEBAS ? [.1, .5, 2, 4, 8] : [2, 4, 8]).includes(min) || !this.libre(yo)) return;
+    if (!this.vale(n, min) || !this.libre(yo)) return;
     this.pon(ws, { espera: { n, min }, no: [] });
     this.publica();
     if (this.env.PRUEBAS) this.robotReta(ws, n, min);
@@ -219,7 +222,7 @@ const ACCIONES = {
   },
   async reta(ws, yo, { id, n, min }) {
     if (!this.libre(yo) || id === yo.id) return;
-    if (this.env.PRUEBAS && id === ROBOT.id) return this.empieza(ROBOT, yo, 4, 2);
+    if (id === ROBOT.id) return this.vale(n, min) ? this.empieza(ROBOT, yo, n, min) : undefined;
     const w = this.de(id), otro = w && this.lee(w);
     if (!otro?.espera || !this.libre(otro) || otro.espera.n !== n || otro.espera.min !== min) { this.envia(ws, { tipo: 'rechazado', motivo: 'ido' }); return this.envia(ws, this.lista()); }
     if (otro.no?.includes(yo.id)) return this.envia(ws, { tipo: 'rechazado', motivo: 'no' });   // un «no» vale hasta que vuelva a apuntarse
