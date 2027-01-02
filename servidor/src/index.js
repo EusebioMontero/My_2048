@@ -1,32 +1,18 @@
+import { asegura, busca, GENERICO, huella, prepara, unico } from './jugadores.js';
 import { ofende } from './palabras.js';
+
+export { Arena } from './arena.js';
 
 // Jugadores y ranking del juego. Recursos:
 //   PUT    /jugador  {"nombre":"Ana"}             crea el jugador de esa clave o le cambia el nombre
 //   DELETE /jugador                               lo borra, con sus puntuaciones
 //   PUT    /puntos   {"marcas":{"a4":1234}}       guarda sus récords; si el jugador no existe, lo crea con un nombre genérico
 //   GET    /ranking?tabla=a4                      los mejores de un tablero y, si se envía la clave, el puesto propio
+//   GET    /arena                                abre la conexión de los duelos (WebSocket); sigue en arena.js
 //   POST   /denuncia {"id":7,"nombre":"Ana"}      avisa de un nombre ofensivo
 // Hay una tabla de clasificación por modo (a: avanzado, b: básico) y tamaño (3, 4 y 5).
 // No hay correo ni contraseña: cada dispositivo inventa una clave al azar y la envía en «Authorization: Bearer».
 // Aquí solo se guarda su huella (SHA-256), de modo que leer la base de datos no permite hacerse pasar por nadie.
-const TABLAS = [`CREATE TABLE IF NOT EXISTS jugadores (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  nombre TEXT NOT NULL,
-  nombre_unico TEXT NOT NULL UNIQUE,
-  huella TEXT NOT NULL UNIQUE,
-  creado TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-)`, `CREATE TABLE IF NOT EXISTS puntuaciones (
-  jugador INTEGER NOT NULL,
-  tabla TEXT NOT NULL,
-  puntos INTEGER NOT NULL,
-  cuando TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (jugador, tabla)
-) WITHOUT ROWID`, 'CREATE INDEX IF NOT EXISTS por_puntos ON puntuaciones (tabla, puntos DESC, cuando)',
-`CREATE TABLE IF NOT EXISTS denuncias (
-  jugador INTEGER NOT NULL,
-  de INTEGER NOT NULL,
-  PRIMARY KEY (jugador, de)
-) WITHOUT ROWID`];
 // Lo máximo que se admite en cada tablero. En el básico la partida acaba en el objetivo, así que es un tope real;
 // en el avanzado no hay final y es solo una cifra a la que no se llega jugando. Frena las trampas burdas, no todas:
 // el juego corre en el dispositivo del jugador y quien sepa puede enviar una puntuación inventada pero creíble.
@@ -40,33 +26,20 @@ const CORS = {
   'Access-Control-Max-Age': '86400',
 };
 const RESERVADOS = ['admin', 'administrador', 'moderador', 'soporte', 'eusebiomontero'];
-const GENERICO = /^jugador\d*$/;               // «Jugador 12» solo lo asigna el servidor
 const LETRA = 'A-Za-z0-9À-ÖØ-öø-ÿ';
 const VALIDO = new RegExp(`^[${LETRA}]([ _-]?[${LETRA}])*$`);
 
 const responde = (estado, datos) => Response.json(datos, { status: estado, headers: CORS });
 const error = (estado, codigo) => responde(estado, { error: codigo });
 
-/** Ana, ANA, Ána y A_na son el mismo nombre: así nadie puede imitar a otro. */
-export const unico = nombre => nombre.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[ _-]/g, '');
-
 export const limpia = nombre => typeof nombre === 'string' ? nombre.normalize('NFC').trim().replace(/ +/g, ' ') : '';
 /** Por qué no vale un nombre, o nada si vale. El juego explica cada motivo al jugador. */
 export const pega = n => n.length > 15 ? 'largo' : n && !VALIDO.test(n) ? 'signos' : unico(n).length < 3 ? 'corto' : ofende(n) ? 'palabra' : null;
-
-const huella = async clave => {
-  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(clave));
-  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
-};
-
-let tablas;                                     // se crean solas la primera vez que arranca cada copia del Worker
-const prepara = db => tablas ??= db.batch(TABLAS.map(t => db.prepare(t))).catch(e => { tablas = undefined; throw e; });
 
 const lee = async req => {
   const texto = await req.text();
   try { return texto.length < 1000 ? JSON.parse(texto) : null; } catch { return null; }
 };
-const busca = (db, quien) => db.prepare('SELECT id, nombre FROM jugadores WHERE huella = ?').bind(quien).first();
 
 async function guarda(req, db, quien) {
   const nombre = limpia((await lee(req))?.nombre);
@@ -91,15 +64,8 @@ async function puntua(req, env, quien, ip) {
   if (!marcas || typeof marcas !== 'object') return error(400, 'marcas');
   // Cada unión suma un múltiplo de 4. Lo que no es creíble se descarta sin rechazar el resto.
   const buenas = Object.entries(marcas).filter(([t, p]) => Object.hasOwn(TOPE, t) && Number.isInteger(p) && p > 0 && p % 4 === 0 && p <= TOPE[t]);
-  let j = await busca(db, quien);
-  if (!j && buenas.length) {
-    if (!(await env.FRENO.limit({ key: ip })).success) return error(429, 'espera');
-    await db.batch([
-      db.prepare("INSERT OR IGNORE INTO jugadores (nombre, nombre_unico, huella) VALUES ('', ?1, ?1)").bind(quien),
-      db.prepare("UPDATE jugadores SET nombre = 'Jugador ' || id, nombre_unico = 'jugador' || id WHERE huella = ? AND nombre = ''").bind(quien),
-    ]);
-    j = await busca(db, quien);
-  }
+  const j = buenas.length ? await asegura(env, quien, ip) : await busca(db, quien);
+  if (buenas.length && !j) return error(429, 'espera');
   if (buenas.length) await db.batch(buenas.map(([t, p]) => db.prepare(`INSERT INTO puntuaciones (jugador, tabla, puntos) VALUES (?, ?, ?)
     ON CONFLICT (jugador, tabla) DO UPDATE SET puntos = excluded.puntos, cuando = CURRENT_TIMESTAMP WHERE excluded.puntos > puntos`).bind(j.id, t, p)));
   return responde(200, { nombre: j?.nombre ?? null });
@@ -141,7 +107,7 @@ const borra = (db, quien) => db.batch([
   db.prepare('DELETE FROM jugadores WHERE huella = ?').bind(quien),
 ]);
 
-const RUTAS = { '/jugador': ['PUT', 'DELETE'], '/puntos': ['PUT'], '/ranking': ['GET'], '/denuncia': ['POST'] };
+const RUTAS = { '/arena': ['GET'], '/jugador': ['PUT', 'DELETE'], '/puntos': ['PUT'], '/ranking': ['GET'], '/denuncia': ['POST'] };
 
 export default {
   async fetch(req, env) {
@@ -150,12 +116,18 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     if (!RUTAS[ruta].includes(req.method)) return error(405, 'metodo');
     const clave = /^Bearer ([0-9a-f]{64})$/.exec(req.headers.get('Authorization') || '')?.[1];
-    if (!clave && ruta !== '/ranking') return error(401, 'clave');
+    if (!clave && ruta !== '/ranking' && ruta !== '/arena') return error(401, 'clave');
     try {
       const ip = req.headers.get('CF-Connecting-IP') || 'local';
-      // Ver el ranking y enviar récords es frecuente; registrar nombres y denunciar, no.
-      const { success } = await (ruta === '/ranking' || ruta === '/puntos' ? env.FRENO_RANKING : env.FRENO).limit({ key: ip });
+      // Ver el ranking, enviar récords y conectarse a los duelos es frecuente; registrar nombres y denunciar, no.
+      const { success } = await (['/ranking', '/puntos', '/arena'].includes(ruta) ? env.FRENO_RANKING : env.FRENO).limit({ key: ip });
       if (!success) return error(429, 'espera');
+      if (ruta === '/arena') {
+        if (req.headers.get('Upgrade') !== 'websocket') return error(426, 'websocket');
+        // Una sola sala para todos, en la Unión Europea. En local no existen las regiones.
+        const salas = /^(localhost$|127\.|192\.168\.|10\.)/.test(url.hostname) ? env.ARENA : env.ARENA.jurisdiction('eu');
+        return await salas.getByName('arena').fetch(req);
+      }
       await prepara(env.DB);
       const quien = clave && await huella(clave);
       if (ruta === '/ranking') return await clasifica(url, env.DB, quien);

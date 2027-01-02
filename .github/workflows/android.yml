@@ -2,7 +2,7 @@ name: Android
 on:
   workflow_dispatch:
   push:
-    paths: ['android/**', '.github/workflows/android.yml', 'index.html', 'azulejos.js', 'privacidad.html', 'fonts/**', 'icons/**', 'manifest.json']
+    paths: ['android/**', '.github/workflows/android.yml', 'index.html', 'azulejos.js', 'reglas.js', 'privacidad.html', 'fonts/**', 'icons/**', 'manifest.json']
 permissions:
   contents: read
 jobs:

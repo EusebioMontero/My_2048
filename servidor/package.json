@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
-    "prueba": "node prueba.mjs",
+    "local": "wrangler dev --env pruebas",
+    "prueba": "node prueba.mjs && node prueba-duelos.mjs",
     "deploy": "wrangler deploy"
   },
   "devDependencies": {
