@@ -47,6 +47,12 @@ distintas 1-inicio 2-jugadas "deslizar no mueve los azulejos"
 adb shell am force-stop $APP
 abre 10; viva; foto 3-reabierta
 
+# Nombre de usuario: la app llega al servidor real. Un nombre que solo rechaza el servidor no deja datos en él.
+adb shell am force-stop $APP; abre 6
+pulsa Ayuda; pulsa "Poner nombre de usuario"; pulsa "Nombre de usuario"
+adb shell input text "a--b"; adb shell input keyevent ENTER; sleep 3; foto 3d-nombre
+busca "Ese nombre no vale.*" > /dev/null || { echo "La app no conecta con el servidor de nombres"; exit 1; }
+
 # Ayuda y privacidad: se abren, y Atrás devuelve al juego.
 # Tras cambiar de página, WebView a veces deja vacío el árbol de accesibilidad: solo da el título.
 # Por eso cada vez se comprueban el título y la imagen, y el texto debe leerse al menos en una.
@@ -59,20 +65,19 @@ for vez in 1 2 3 4 5 6; do
   texto=no
   for i in 1 2 3 4; do                  # desplazar la página obliga a WebView a rehacer el árbol vacío
     if grep -q "Política de privacidad" <(adb shell cat /sdcard/v.xml); then texto=si; leidas=$((leidas + 1)); break; fi
-    if [ $((i % 2)) = 1 ]; then adb shell input swipe 540 1500 540 1300 200; else adb shell input swipe 540 1300 540 1500 200; fi
+    case $i in
+      1) adb shell input swipe 540 1500 540 1300 200;;
+      2) adb shell input swipe 540 1300 540 1500 200;;
+      3) adb shell input keyevent SLEEP; sleep 1; adb shell input keyevent WAKEUP; adb shell wm dismiss-keyguard; sleep 2;;   # al volver a mostrarse, la página se anuncia de nuevo
+    esac
     sleep 1; adb shell uiautomator dump /sdcard/v.xml > /tmp/volcado.txt 2>&1 || true
   done
   echo "Privacidad, vez $vez: texto=$texto"
+  [ $texto = si ] || { adb shell cat /sdcard/v.xml | tr '>' '\n' | grep -oE '(class|package|text|content-desc)="[^"]+"' | uniq | head -20 | tr '\n' ' '; echo; }
   adb shell input keyevent BACK; sleep 3; viva; busca "2048 en azulejos" > /dev/null
 done
 [ $leidas -gt 0 ] || { echo "El texto de la privacidad no se ha leído ninguna vez"; exit 1; }
 python3 "$(dirname "$0")/compara.py" "$CRUDAS"/*.raw || { echo "La privacidad no se ve igual todas las veces"; exit 1; }
-
-# Nombre de usuario: la app llega al servidor real. Un nombre que solo rechaza el servidor no deja datos en él.
-adb shell am force-stop $APP; abre 6
-pulsa Ayuda; pulsa "Poner nombre de usuario"; pulsa "Nombre de usuario"
-adb shell input text "a--b"; adb shell input keyevent ENTER; sleep 3; foto 3d-nombre
-busca "Ese nombre no vale.*" > /dev/null || { echo "La app no conecta con el servidor de nombres"; exit 1; }
 
 adb shell cmd uimode night yes; sleep 5; viva; foto 4-oscuro
 adb shell cmd uimode night no; sleep 5
